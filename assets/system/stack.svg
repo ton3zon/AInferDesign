@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><style>
+text { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
+.t { fill:#191919; font-size:13px } .th { fill:#191919; font-size:15px; font-weight:600 }
+.ts { fill:#666666; font-size:11.5px } .tsA { fill:#257de0; font-size:11.5px; font-weight:600 }
+.tw { fill:#fff; font-size:11.5px; font-weight:600 }
+.step { fill:#257de0; font-size:12px; font-weight:700 }
+.bx, .note { fill:#ffffff; stroke:#666666; stroke-width:1.2 }
+.bxA { fill:#ffffff; stroke:#257de0; stroke-width:2 }
+.plane { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.row { stroke:#666666; stroke-width:1; opacity:.45 } .rowA { stroke:#257de0; stroke-width:2.5 }
+.dot { fill:#666666; opacity:.7 } .dotA { fill:#257de0 }
+.die { fill:#666666; opacity:.55 } .dieA { fill:#257de0 }
+.hop { stroke:#f47230; stroke-width:4; stroke-linecap:round } .hopdot { fill:#f47230 }
+.strip { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.pkg { fill:#f0f0ec; stroke:#666666; stroke-width:1.2 }
+.dieB { fill:#ffffff; stroke:#257de0; stroke-width:1.6 }
+.nic, .net2 { fill:#ffffff; stroke:#f47230; stroke-width:1.6 }
+.cpu, .ctl { fill:#ffffff; stroke:#191919; stroke-width:1.6 }
+.mem { fill:#ffffff; stroke:#666666; stroke-width:1.2; stroke-dasharray:4 2 }
+.ln, .up { stroke:#666666; stroke-width:1.2 } .up { stroke-dasharray:3 2 }
+.pcie { stroke:#f47230; stroke-width:1.5 } .pcieH { stroke:#f47230; stroke-width:2; fill:none }
+.net { stroke:#f47230; stroke-width:2 }
+.flow { stroke:#257de0; stroke-width:2.2 } .flow2 { stroke:#257de0; stroke-width:2.2; stroke-dasharray:6 4 }
+.arrowhead { fill:#666666 } .arrowheadA { fill:#257de0 }
+.podbox { fill:none; stroke:#666666; stroke-width:1.2; stroke-dasharray:6 4 }
+.p1box { fill:none; stroke:#f47230; stroke-width:1.2; stroke-dasharray:6 4 }
+.pkgS { fill:#f0f0ec; stroke:#257de0; stroke-width:1.2 }
+.p1n { fill:#f47230 } .p1n2 { fill:#257de0 }
+.p1ring { fill:none; stroke:#f47230; stroke-width:1; opacity:.6 }
+.chord { stroke:#666666; stroke-width:.7; opacity:.45 } .chordIn { stroke:#666666; stroke-width:.9; opacity:.75 }
+.mesh { stroke:#257de0; stroke-width:3 }
+.rkC { fill:#257de0; stroke:#ffffff; stroke-width:1 } .rkS { fill:#f47230; stroke:#ffffff; stroke-width:1 }
+.rkP { fill:#f0f0ec; stroke:#666666; stroke-width:1 } .rkO { fill:#ffffff; stroke:#666666; stroke-width:1 }
+.rkF { fill:none; stroke:#666666; stroke-width:1; stroke-dasharray:4 3 } .rkU { stroke:#ffffff; stroke-width:.8; opacity:.6 }
+.tcb { fill:none; stroke:#257de0; stroke-width:2; stroke-dasharray:7 4 } .untr { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.lane { stroke:#666666; stroke-width:1.6 } .laneA { stroke:#257de0; stroke-width:2; fill:none } .laneB { stroke:#f47230; stroke-width:2; fill:none }
+.tsB { fill:#f47230; font-size:11.5px; font-weight:600 }
+.chipA { fill:#ffffff; stroke:#257de0; stroke-width:2 } .chipB { fill:#ffffff; stroke:#f47230; stroke-width:2 }
+.t0 { fill:#257de0 } .t1 { fill:#6a4ce2 } .t2 { fill:#f0f0ec; stroke:#666666 }
+.t3 { fill:#ffffff; stroke:#666666; stroke-dasharray:4 3 }</style><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowheadA"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="20" y="20" width="940" height="92" rx="10" class="ctl"/><text x="490" y="42" class="t" text-anchor="middle">control plane (cluster)</text><rect x="36" y="54" width="216" height="46" rx="6" class="bx"/><text x="144.0" y="74.0" class="t" text-anchor="middle">placement + partitions</text><text x="144.0" y="89.0" class="ts" text-anchor="middle">Cheap / Sweet / Fast → group size</text><rect x="268" y="54" width="216" height="46" rx="6" class="bx"/><text x="376.0" y="74.0" class="t" text-anchor="middle">KV-aware router</text><text x="376.0" y="89.0" class="ts" text-anchor="middle">prefix hash over T0–T2, per D2</text><rect x="500" y="54" width="216" height="46" rx="6" class="bx"/><text x="608.0" y="74.0" class="t" text-anchor="middle">P1 : D2 balancer</text><text x="608.0" y="89.0" class="ts" text-anchor="middle">assigns P1 trays to models</text><rect x="732" y="54" width="216" height="46" rx="6" class="bx"/><text x="840.0" y="74.0" class="t" text-anchor="middle">power / eco policy</text><text x="840.0" y="89.0" class="ts" text-anchor="middle">admission control</text><line x1="300.0" y1="112.0" x2="300.0" y2="138.0" class="ln" marker-end="url(#arr)"/><line x1="790.0" y1="112.0" x2="790.0" y2="138.0" class="ln" marker-end="url(#arr)"/><rect x="20" y="140" width="580" height="120" rx="10" class="pkg"/><text x="310" y="162" class="t" text-anchor="middle">decode partition: vLLM (llm-d), PD-disaggregated</text><text x="310" y="188" class="ts" text-anchor="middle">TP=2 + DCP inside each D2 · DP over the 64 D2 (D24)</text><text x="310" y="210" class="ts" text-anchor="middle">wide EP for MoE over 128 dies</text><text x="310" y="232" class="ts" text-anchor="middle">delta prefill of agentic calls on D2 · speculative decoding</text><rect x="620" y="140" width="340" height="120" rx="10" class="p1box"/><text x="790" y="162" class="t" text-anchor="middle">P1 group (prefill)</text><text x="790" y="188" class="ts" text-anchor="middle">EP8 per tray × PP across trays</text><text x="790" y="210" class="ts" text-anchor="middle">32K-token chunks + scheduler deadline</text><text x="790" y="232" class="ts" text-anchor="middle">layer-streamed KV out to the D2</text><text x="490" y="284" class="ts" text-anchor="middle">shared libraries</text><rect x="20" y="292" width="308" height="50" rx="6" class="dieB"/><text x="174.0" y="314.0" class="t" text-anchor="middle">EP library (DeepEP-like)</text><text x="174.0" y="329.0" class="ts" text-anchor="middle">→ the die's a2a engine (X1)</text><rect x="336" y="292" width="308" height="50" rx="6" class="dieB"/><text x="490.0" y="314.0" class="t" text-anchor="middle">KV connector (NIXL-like)</text><text x="490.0" y="329.0" class="ts" text-anchor="middle">→ die KV DMA (X2) + RDMA NIC</text><rect x="652" y="292" width="308" height="50" rx="6" class="dieB"/><text x="806.0" y="314.0" class="t" text-anchor="middle">tray KV manager (host CPU)</text><text x="806.0" y="329.0" class="ts" text-anchor="middle">allocator, index, park / restore</text><rect x="20" y="360" width="940" height="44" rx="6" class="cpu"/><text x="490.0" y="386.0" class="t" text-anchor="middle">device runtime · Triton backend · PyTorch PrivateUse1 (D22)</text></svg>

@@ -1,0 +1,2872 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/dc/kv.html">
+      
+      
+        <link rel="prev" href="fabric.html">
+      
+      
+        <link rel="next" href="matrix.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>4.4 KV management - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#44-kv-management" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              4.4 KV management
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="kv.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-1-sizing-modelkv_v1py" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: sizing (model/kv_v1.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-2-costing-tiers-modelkv_v2py-est" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: costing tiers (model/kv_v2.py) est.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-fleet-effect-modelkv_v3py" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: fleet effect (model/kv_v3.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-d13-zero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision D13 (zero)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/llm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/compare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/die.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/bom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-1-sizing-modelkv_v1py" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: sizing (model/kv_v1.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-2-costing-tiers-modelkv_v2py-est" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: costing tiers (model/kv_v2.py) est.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-3-fleet-effect-modelkv_v3py" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: fleet effect (model/kv_v3.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-d13-zero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision D13 (zero)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="44-kv-management">4.4 KV management<a class="headerlink" href="#44-kv-management" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p>Agentic calls (S3, ~75% of tokens) re-send ~150K cached tokens after every tool gap, so KV can't be "out of scope".
+Warm KV is up to ~17× the free HBM, so it needs tiers: HBM → tray DRAM → SLC NVMe → recompute. Costing them moved the agentic
+delta prefill from P1 to D2 and made P1 the engine for fresh prompts <span class="tag-dec">D13</span>.</p>
+</div>
+<p>The tier study ran on an earlier fleet model; it explains the decision. Final costs, with KV tiers on both sides,
+are in <a href="matrix.html">4.5</a>.</p>
+<h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
+<p>First we put KV out of scope (<span class="tag-dec">D9</span>): "a separate KV pool". Then zero pointed out that
+the agentic share (S3, ~75% of tokens) makes KV central. Each call re-sends 150K cached tokens. Where does that KV
+live during the tool gap, what does it cost, and does it change the chip or package design?</p>
+<p><strong>Terms we kept apart:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV cache</td>
+<td>per-sequence keys and values (plus linear-attention state) used during decode</td>
+</tr>
+<tr>
+<td>Prefix caching</td>
+<td>reusing the KV of a shared or earlier prefix, so a new call prefills only the delta</td>
+</tr>
+<tr>
+<td>KV management</td>
+<td>the tiers, placement, eviction and transfer that make prefix caching pay off at fleet scale</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-sizing-modelkv_v1py">Step 1: sizing (<code>model/kv_v1.py</code>)<a class="headerlink" href="#step-1-sizing-modelkv_v1py" title="Permanent link">&para;</a></h2>
+<p>Tool gaps follow a long-tailed distribution fitted to public agent traces: most are a few seconds, some run to
+minutes.</p>
+<ul>
+<li><strong>Duty cycle</strong> is only 3–14% at Sweet: a session is idle most of the time, but its KV must stay warm.</li>
+<li><strong>Warm KV dwarfs HBM.</strong> M2 needs ~3 TB per D2, about 200 TB per pod; only 7% fits in HBM. In this first sizing, restore traffic
+  reaches 170 GB/s per D2; with the final tier policy it averages est. ~35–65 GB/s, inside the 128 GB/s host link.</li>
+<li>So a tier below HBM is required, and it is a capacity question more than a bandwidth one.</li>
+</ul>
+<details class="note">
+<summary>Full table: results/kv_v1.md</summary>
+<p>Tool gap: lognormal, median 3.84 s, sigma 2.1 -&gt; mean of gaps under the 300 s TTL = 17.1 s; 1.9% of gaps exceed the TTL. TTFT 0.2 s. Decode group N &lt;= 16, as in the earlier matrix (first die, 8 PF FP4, before the KV study). Per D2 numbers.</p>
+<p><strong>S3 at the Sweet point</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session KV (+state)</td>
+<td>0.14 GB</td>
+<td>8.34 GB</td>
+<td>5.26 GB</td>
+<td>7.87 GB</td>
+<td>3.08 GB</td>
+</tr>
+<tr>
+<td>Per-user tok/s</td>
+<td>1781</td>
+<td>631</td>
+<td>1517</td>
+<td>338</td>
+<td>232</td>
+</tr>
+<tr>
+<td>Active time per call (TTFT + decode)</td>
+<td>0.54 s</td>
+<td>1.15 s</td>
+<td>0.60 s</td>
+<td>1.98 s</td>
+<td>2.78 s</td>
+</tr>
+<tr>
+<td>Duty: active / (active + gap)</td>
+<td>3.0%</td>
+<td>6.3%</td>
+<td>3.4%</td>
+<td>10.4%</td>
+<td>14.0%</td>
+</tr>
+<tr>
+<td>Calls/s per D2</td>
+<td>158.6</td>
+<td>20.8</td>
+<td>4.9</td>
+<td>2.2</td>
+<td>14.3</td>
+</tr>
+<tr>
+<td>HBM free for KV per D2</td>
+<td>240 GB</td>
+<td>233 GB</td>
+<td>230 GB</td>
+<td>174 GB</td>
+<td>161 GB</td>
+</tr>
+<tr>
+<td>KV of all warm sessions per D2</td>
+<td>0.39 TB</td>
+<td>3.16 TB</td>
+<td>0.46 TB</td>
+<td>0.33 TB</td>
+<td>0.88 TB</td>
+</tr>
+<tr>
+<td>Share of warm KV that fits in HBM</td>
+<td>61%</td>
+<td>7%</td>
+<td>51%</td>
+<td>52%</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>Longest "park after" that fits</td>
+<td>15 s</td>
+<td>0 s</td>
+<td>15 s</td>
+<td>15 s</td>
+<td>0 s</td>
+</tr>
+<tr>
+<td>Tier capacity needed per D2</td>
+<td>243 GB</td>
+<td>2959 GB</td>
+<td>282 GB</td>
+<td>191 GB</td>
+<td>753 GB</td>
+</tr>
+<tr>
+<td>Restore traffic per D2</td>
+<td>5 GB/s</td>
+<td>170 GB/s</td>
+<td>6 GB/s</td>
+<td>4 GB/s</td>
+<td>43 GB/s</td>
+</tr>
+<tr>
+<td>Prefix-KV read per P1 (delta prefill)</td>
+<td>7 GB/s</td>
+<td>38 GB/s</td>
+<td>on D2</td>
+<td>on D2</td>
+<td>10 GB/s</td>
+</tr>
+<tr>
+<td>LPDDR-tier capacity cost vs call cost</td>
+<td>+4.0%</td>
+<td>+40.5%</td>
+<td>+9.3%</td>
+<td>+6.3%</td>
+<td>+10.8%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>S3 at the Cheap point</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session KV (+state)</td>
+<td>0.14 GB</td>
+<td>8.34 GB</td>
+<td>5.26 GB</td>
+<td>7.87 GB</td>
+<td>3.08 GB</td>
+</tr>
+<tr>
+<td>Per-user tok/s</td>
+<td>200</td>
+<td>570</td>
+<td>296</td>
+<td>164</td>
+<td>204</td>
+</tr>
+<tr>
+<td>Active time per call (TTFT + decode)</td>
+<td>3.20 s</td>
+<td>1.25 s</td>
+<td>2.23 s</td>
+<td>3.85 s</td>
+<td>3.14 s</td>
+</tr>
+<tr>
+<td>Duty: active / (active + gap)</td>
+<td>15.8%</td>
+<td>6.8%</td>
+<td>11.5%</td>
+<td>18.4%</td>
+<td>15.5%</td>
+</tr>
+<tr>
+<td>Calls/s per D2</td>
+<td>285.1</td>
+<td>26.5</td>
+<td>21.6</td>
+<td>6.1</td>
+<td>17.9</td>
+</tr>
+<tr>
+<td>HBM free for KV per D2</td>
+<td>240 GB</td>
+<td>233 GB</td>
+<td>230 GB</td>
+<td>174 GB</td>
+<td>161 GB</td>
+</tr>
+<tr>
+<td>KV of all warm sessions per D2</td>
+<td>0.81 TB</td>
+<td>4.06 TB</td>
+<td>2.19 TB</td>
+<td>1.00 TB</td>
+<td>1.11 TB</td>
+</tr>
+<tr>
+<td>Share of warm KV that fits in HBM</td>
+<td>30%</td>
+<td>6%</td>
+<td>11%</td>
+<td>17%</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Longest "park after" that fits</td>
+<td>2 s</td>
+<td>0 s</td>
+<td>0 s</td>
+<td>0 s</td>
+<td>0 s</td>
+</tr>
+<tr>
+<td>Tier capacity needed per D2</td>
+<td>624 GB</td>
+<td>3779 GB</td>
+<td>1936 GB</td>
+<td>814 GB</td>
+<td>938 GB</td>
+</tr>
+<tr>
+<td>Restore traffic per D2</td>
+<td>24 GB/s</td>
+<td>217 GB/s</td>
+<td>111 GB/s</td>
+<td>47 GB/s</td>
+<td>54 GB/s</td>
+</tr>
+<tr>
+<td>Prefix-KV read per P1 (delta prefill)</td>
+<td>7 GB/s</td>
+<td>38 GB/s</td>
+<td>21 GB/s</td>
+<td>12 GB/s</td>
+<td>10 GB/s</td>
+</tr>
+<tr>
+<td>LPDDR-tier capacity cost vs call cost</td>
+<td>+7.3%</td>
+<td>+44.5%</td>
+<td>+23.9%</td>
+<td>+12.1%</td>
+<td>+11.9%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Two tiers at the Sweet point: HBM (as above) -&gt; LPDDR node for gaps up to T2 -&gt; SSD beyond</strong></p>
+<p>Cells: LPDDR-node capacity · SSD capacity · SSD restore traffic · tier capacity cost vs call cost (per D2)</p>
+<table>
+<thead>
+<tr>
+<th>T2</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 s</td>
+<td>0 GB · 243 GB · 5.3 GB/s · +0.1%</td>
+<td>1065 GB · 1894 GB · 41.5 GB/s · +15.0%</td>
+<td>0 GB · 282 GB · 6.2 GB/s · +0.2%</td>
+<td>0 GB · 191 GB · 4.2 GB/s · +0.1%</td>
+<td>271 GB · 482 GB · 10.6 GB/s · +4.0%</td>
+</tr>
+<tr>
+<td>30 s</td>
+<td>62 GB · 182 GB · 3.2 GB/s · +1.1%</td>
+<td>1544 GB · 1414 GB · 25.1 GB/s · +21.5%</td>
+<td>71 GB · 210 GB · 3.7 GB/s · +2.5%</td>
+<td>48 GB · 142 GB · 2.5 GB/s · +1.7%</td>
+<td>393 GB · 360 GB · 6.4 GB/s · +5.7%</td>
+</tr>
+<tr>
+<td>60 s</td>
+<td>131 GB · 112 GB · 1.7 GB/s · +2.2%</td>
+<td>2088 GB · 871 GB · 13.2 GB/s · +28.8%</td>
+<td>152 GB · 129 GB · 2.0 GB/s · +5.1%</td>
+<td>103 GB · 88 GB · 1.3 GB/s · +3.5%</td>
+<td>532 GB · 222 GB · 3.4 GB/s · +7.7%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Restore time for one S3 session (adds to TTFT unless prefetched)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tier ($/GB, BW per D2)</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>memory node (LPDDR, via links) ($6.0/GB, 400 GB/s)</td>
+<td>0 ms</td>
+<td>21 ms</td>
+<td>13 ms</td>
+<td>20 ms</td>
+<td>8 ms</td>
+</tr>
+<tr>
+<td>host DRAM (via NIC/PCIe) ($6.0/GB, 50 GB/s)</td>
+<td>3 ms</td>
+<td>167 ms</td>
+<td>105 ms</td>
+<td>157 ms</td>
+<td>62 ms</td>
+</tr>
+<tr>
+<td>SSD (local/remote NVMe) ($0.1/GB, 10 GB/s)</td>
+<td>14 ms</td>
+<td>834 ms</td>
+<td>526 ms</td>
+<td>787 ms</td>
+<td>308 ms</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="step-2-costing-tiers-modelkv_v2py-est">Step 2: costing tiers (<code>model/kv_v2.py</code>) <span class="tag-est">est.</span><a class="headerlink" href="#step-2-costing-tiers-modelkv_v2py-est" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Medium</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T0</td>
+<td>D2 HBM</td>
+<td>active and just-parked sessions</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>DRAM next to the decode tray</td>
+<td>gaps up to ~60 s</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>SLC-class NVMe (endurance in DWPD is the limit, not capacity)</td>
+<td>up to the 1 h TTL</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>recompute (re-prefill)</td>
+<td>beyond the TTL</td>
+</tr>
+</tbody>
+</table>
+<p>Policy: park a session after τ seconds idle, with τ and the T1 size chosen per model for lowest cost.</p>
+<table>
+<thead>
+<tr>
+<th>S3, Sweet</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost change vs KV free</td>
+<td>+30%</td>
+<td>+174%</td>
+<td>+27%</td>
+<td>+19%</td>
+<td>+60%</td>
+</tr>
+<tr>
+<td>KV share of cost</td>
+<td>22%</td>
+<td>32%</td>
+<td>21%</td>
+<td>16%</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>Restore delay added to TTFT</td>
+<td>0–15 ms on average across calls and models (one restore takes ~5–65 ms; most calls need none)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where the delta prefill runs.</strong> With KV in tiers next to D2, shipping the prefix KV to P1 costs more than
+doing the 4K-token delta on D2:</p>
+<table>
+<thead>
+<tr>
+<th>S3, Cheap</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cheaper place (saving)</td>
+<td>P1 (19%)</td>
+<td>D2 (38%)</td>
+<td>D2 (25%)</td>
+<td>D2 (21%)</td>
+<td>D2 (11%)</td>
+</tr>
+</tbody>
+</table>
+<details class="note">
+<summary>Full table: results/kv_v2.md</summary>
+<p>Costs the KV that was first left out of scope (D9). Decode group N &lt;= 16, as in the earlier matrix (first die, 8 PF FP4, before the KV study). $/M = $ per million tokens (all tokens of the call).
+Tiers: D2 HBM -&gt; optional LPDDR memory node ($6.0/GB, 64 GB/s ports) -&gt; SSD pool (TLC 30 TB @1 DWPD or SLC-class @30 DWPD, written on demotion, 1 h retention) -&gt; re-prefill. NIC &lt;= 100 GB/s per D2.</p>
+<p><strong>Cheap</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV out of scope (D9): $/M all · tok/s</td>
+<td>0.0184 · 200</td>
+<td>0.1967 · 570</td>
+<td>0.2316 · 296</td>
+<td>0.6827 · 164</td>
+<td>0.2728 · 204</td>
+</tr>
+<tr>
+<td><strong>With KV tiers: $/M all · tok/s</strong></td>
+<td><strong>0.0265</strong> · 272</td>
+<td><strong>0.4966</strong> · 284</td>
+<td><strong>0.4266</strong> · 626</td>
+<td><strong>0.9671</strong> · 131</td>
+<td><strong>0.4385</strong> · 86</td>
+</tr>
+<tr>
+<td>Change vs KV out of scope</td>
+<td>+44%</td>
+<td>+152%</td>
+<td>+84%</td>
+<td>+42%</td>
+<td>+61%</td>
+</tr>
+<tr>
+<td>Share of cost: KV tiers · re-prefill (&gt;1 h)</td>
+<td>28% · 1%</td>
+<td>43% · 0%</td>
+<td>24% · 0%</td>
+<td>20% · 1%</td>
+<td>20% · 1%</td>
+</tr>
+<tr>
+<td>Decode: N · batch · prefill on</td>
+<td>16 · 9669 · P1</td>
+<td>16 · 224 · D2</td>
+<td>16 · 88 · D2</td>
+<td>16 · 177 · D2</td>
+<td>16 · 593 · D2</td>
+</tr>
+<tr>
+<td>Park after (tau) · memory node up to (T2)</td>
+<td>5 s · 60</td>
+<td>2 s · 60</td>
+<td>15 s · none</td>
+<td>5 s · 60</td>
+<td>2 s · 60</td>
+</tr>
+<tr>
+<td>Memory node · SSD (inclusive) per D2</td>
+<td>387 GB · 1.3 TB</td>
+<td>644 GB · 1.8 TB</td>
+<td>0 GB · 1.0 TB</td>
+<td>191 GB · 0.7 TB</td>
+<td>191 GB · 0.6 TB</td>
+</tr>
+<tr>
+<td>SSD writes per D2 · SSD class</td>
+<td>1.2 GB/s · SLC-class 3.2 TB</td>
+<td>1.6 GB/s · SLC-class 3.2 TB</td>
+<td>1.2 GB/s · SLC-class 3.2 TB</td>
+<td>0.7 GB/s · SLC-class 3.2 TB</td>
+<td>0.6 GB/s · SLC-class 3.2 TB</td>
+</tr>
+<tr>
+<td>NIC · memory-node traffic per D2</td>
+<td>43 · 27 GB/s</td>
+<td>7 · 58 GB/s</td>
+<td>9 · 0 GB/s</td>
+<td>2 · 13 GB/s</td>
+<td>2 · 17 GB/s</td>
+</tr>
+<tr>
+<td>of which prefix KV to P1</td>
+<td>38 GB/s</td>
+<td>0 GB/s</td>
+<td>0 GB/s</td>
+<td>0 GB/s</td>
+<td>0 GB/s</td>
+</tr>
+<tr>
+<td>Avg restore delay added to TTFT</td>
+<td>0 ms</td>
+<td>19 ms</td>
+<td>14 ms</td>
+<td>14 ms</td>
+<td>7 ms</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV out of scope (D9): $/M all · tok/s</td>
+<td>0.0236 · 1781</td>
+<td>0.2161 · 631</td>
+<td>0.3784 · 1517</td>
+<td>0.8365 · 338</td>
+<td>0.2982 · 232</td>
+</tr>
+<tr>
+<td><strong>With KV tiers: $/M all · tok/s</strong></td>
+<td><strong>0.0308</strong> · 1781</td>
+<td><strong>0.5918</strong> · 800</td>
+<td><strong>0.4819</strong> · 1517</td>
+<td><strong>0.9996</strong> · 338</td>
+<td><strong>0.4774</strong> · 295</td>
+</tr>
+<tr>
+<td>Change vs KV out of scope</td>
+<td>+30%</td>
+<td>+174%</td>
+<td>+27%</td>
+<td>+19%</td>
+<td>+60%</td>
+</tr>
+<tr>
+<td>Share of cost: KV tiers · re-prefill (&gt;1 h)</td>
+<td>22% · 1%</td>
+<td>32% · 0%</td>
+<td>21% · 0%</td>
+<td>16% · 1%</td>
+<td>14% · 1%</td>
+</tr>
+<tr>
+<td>Decode: N · batch · prefill on</td>
+<td>16 · 855 · P1</td>
+<td>16 · 56 · D2</td>
+<td>16 · 31 · D2</td>
+<td>16 · 63 · D2</td>
+<td>16 · 148 · D2</td>
+</tr>
+<tr>
+<td>Park after (tau) · memory node up to (T2)</td>
+<td>15 s · 60</td>
+<td>5 s · 60</td>
+<td>15 s · none</td>
+<td>15 s · 60</td>
+<td>15 s · 60</td>
+</tr>
+<tr>
+<td>Memory node · SSD (inclusive) per D2</td>
+<td>150 GB · 0.7 TB</td>
+<td>392 GB · 1.2 TB</td>
+<td>0 GB · 0.8 TB</td>
+<td>117 GB · 0.6 TB</td>
+<td>94 GB · 0.5 TB</td>
+</tr>
+<tr>
+<td>SSD writes per D2 · SSD class</td>
+<td>0.7 GB/s · SLC-class 3.2 TB</td>
+<td>1.2 GB/s · SLC-class 3.2 TB</td>
+<td>1.0 GB/s · SLC-class 3.2 TB</td>
+<td>0.6 GB/s · SLC-class 3.2 TB</td>
+<td>0.5 GB/s · SLC-class 3.2 TB</td>
+</tr>
+<tr>
+<td>NIC · memory-node traffic per D2</td>
+<td>25 · 7 GB/s</td>
+<td>5 · 28 GB/s</td>
+<td>8 · 0 GB/s</td>
+<td>2 · 6 GB/s</td>
+<td>2 · 5 GB/s</td>
+</tr>
+<tr>
+<td>of which prefix KV to P1</td>
+<td>22 GB/s</td>
+<td>0 GB/s</td>
+<td>0 GB/s</td>
+<td>0 GB/s</td>
+<td>0 GB/s</td>
+</tr>
+<tr>
+<td>Avg restore delay added to TTFT</td>
+<td>0 ms</td>
+<td>15 ms</td>
+<td>14 ms</td>
+<td>11 ms</td>
+<td>4 ms</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where the S3 delta prefill runs (cheapest feasible with KV costed)</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prefill on P1: $/M all</td>
+<td>0.0265</td>
+<td>0.8054</td>
+<td>0.5703</td>
+<td>1.2183</td>
+<td>0.4950</td>
+</tr>
+<tr>
+<td>Prefill on D2: $/M all</td>
+<td>0.0326</td>
+<td>0.4966</td>
+<td>0.4266</td>
+<td>0.9671</td>
+<td>0.4385</td>
+</tr>
+<tr>
+<td>Winner</td>
+<td>P1 (19%)</td>
+<td>D2 (62%)</td>
+<td>D2 (34%)</td>
+<td>D2 (26%)</td>
+<td>D2 (13%)</td>
+</tr>
+</tbody>
+</table>
+<p>(cost values x1000 = $ per billion tokens)</p>
+</details>
+<h2 id="step-3-fleet-effect-modelkv_v3py">Step 3: fleet effect (<code>model/kv_v3.py</code>)<a class="headerlink" href="#step-3-fleet-effect-modelkv_v3py" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sweet</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blend $/M: KV free → costed</td>
+<td>+4%</td>
+<td>+35%</td>
+<td>+23%</td>
+<td>+10%</td>
+<td>+21%</td>
+</tr>
+<tr>
+<td>P1 per D2: KV free → costed</td>
+<td>2.6 → 2.6</td>
+<td>4.0 → 2.3</td>
+<td>2.0 → 1.6</td>
+<td>0.8 → 0.8</td>
+<td>3.5 → 1.8</td>
+</tr>
+</tbody>
+</table>
+<p>At Cheap the blend rises +6% to +37%. <strong>P1 becomes the fresh-prompt engine</strong> (S5 long-doc, S6 batch, S4 research):
+fewer P1 per D2, and P1 is sized by fresh tokens, not by agentic re-sends.</p>
+<details class="note">
+<summary>Full table: results/kv_v3.md</summary>
+<p>S1/S3/S4 with KV tiers (decision D13); other scenarios as in the earlier matrix (first die, 8 PF FP4, before the KV study). $/M all tokens x1000 = $ per billion tokens.
+Gap models: S3 median 3.84 s / sigma 2.1 (traces); S1 30 s / 1.5 and S4 8 s / 1.5 (assumptions).</p>
+<p><strong>Cheap</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blend $/M all: KV out of scope (D9) → KV costed</td>
+<td>0.123 → <strong>0.130</strong> (+6%)</td>
+<td>0.912 → <strong>1.252</strong> (+37%)</td>
+<td>0.732 → <strong>0.982</strong> (+34%)</td>
+<td>1.727 → <strong>2.195</strong> (+27%)</td>
+<td>1.502 → <strong>1.749</strong> (+16%)</td>
+</tr>
+<tr>
+<td>KV tiers + re-prefill share of blend</td>
+<td>6%</td>
+<td>22%</td>
+<td>18%</td>
+<td>16%</td>
+<td>11%</td>
+</tr>
+<tr>
+<td><strong>P1 per D2: KV out of scope → KV costed</strong></td>
+<td>4.6 → <strong>4.6</strong></td>
+<td>7.4 → <strong>4.0</strong></td>
+<td>5.8 → <strong>2.2</strong></td>
+<td>5.7 → <strong>2.2</strong></td>
+<td>4.5 → <strong>2.4</strong></td>
+</tr>
+<tr>
+<td>Blend per-user tok/s: KV out of scope → KV costed</td>
+<td>223 → 274</td>
+<td>485 → 274</td>
+<td>348 → 563</td>
+<td>158 → 136</td>
+<td>191 → 99</td>
+</tr>
+<tr>
+<td>Prefill on (S1 / S3 / S4)</td>
+<td>P1 / P1 / P1</td>
+<td>P1 / D2 / P1</td>
+<td>D2 / D2 / P1</td>
+<td>D2 / D2 / P1</td>
+<td>D2 / D2 / P1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blend $/M all: KV out of scope (D9) → KV costed</td>
+<td>0.163 → <strong>0.169</strong> (+4%)</td>
+<td>1.117 → <strong>1.503</strong> (+35%)</td>
+<td>0.959 → <strong>1.180</strong> (+23%)</td>
+<td>2.830 → <strong>3.117</strong> (+10%)</td>
+<td>1.686 → <strong>2.036</strong> (+21%)</td>
+</tr>
+<tr>
+<td>KV tiers + re-prefill share of blend</td>
+<td>4%</td>
+<td>17%</td>
+<td>14%</td>
+<td>9%</td>
+<td>8%</td>
+</tr>
+<tr>
+<td><strong>P1 per D2: KV out of scope → KV costed</strong></td>
+<td>2.6 → <strong>2.6</strong></td>
+<td>4.0 → <strong>2.3</strong></td>
+<td>2.0 → <strong>1.6</strong></td>
+<td>0.8 → <strong>0.8</strong></td>
+<td>3.5 → <strong>1.8</strong></td>
+</tr>
+<tr>
+<td>Blend per-user tok/s: KV out of scope → KV costed</td>
+<td>1773 → 1773</td>
+<td>637 → 764</td>
+<td>1544 → 1563</td>
+<td>379 → 379</td>
+<td>237 → 290</td>
+</tr>
+<tr>
+<td>Prefill on (S1 / S3 / S4)</td>
+<td>P1 / P1 / P1</td>
+<td>P1 / D2 / P1</td>
+<td>D2 / D2 / P1</td>
+<td>D2 / D2 / D2</td>
+<td>D2 / D2 / P1</td>
+</tr>
+</tbody>
+</table>
+</details>
+<p><strong>Re-checked on the corrected model:</strong> costing KV still adds 4–34% to the blend, and the tier choices (park
+after 2–15 s, memory tier up to 60 s) barely move. M4 parks earlier, because it has ~40% less free HBM per D2.</p>
+<h2 id="decision-d13-zero">Decision <span class="tag-dec">D13</span> (zero)<a class="headerlink" href="#decision-d13-zero" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Mooncake-style tiers per tray, with policy "park after τ".</li>
+<li>The S3 delta prefill runs on D2 for M2–M5; M1 stays on P1.</li>
+<li>The KV tiers are part of the system, and are costed in every later comparison, VR included.</li>
+</ul>
+<p><strong>System's revision:</strong> T1 became 0.25–0.5 TB of DRAM per tray behind the host CPU / DPU, and T2 per-tray SLC NVMe
+at 2026 prices; the separate LPDDR memory node was retired. Repricing moved the blend by ≤2%.</p>
+<p><strong>For the chip:</strong> a copy engine that streams KV pages to and from host memory, page-granular KV in HBM, and enough
+host bandwidth (est. ≤~65 GB/s per D2 on average with the final policy, over a 128 GB/s link); see <a href="../chip/memory.html">6.3</a>.</p>
+<details class="history">
+<summary>What we got wrong first</summary>
+<ul>
+<li><strong>"KV is a separate pool, out of scope"</strong> <span class="tag-dec">D9</span>. That was wrong for agentic work:
+  KV is 14–32% of S3 cost, and it moved prefill placement.</li>
+<li><strong>SSD endurance.</strong> The first pass sized SSD by capacity alone. At ~1 GB/s of writes per D2, TLC wears out in
+  months; the SLC class is required.</li>
+</ul>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="fabric.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 4.3 Scale-up fabric">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                4.3 Scale-up fabric
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="matrix.html" class="md-footer__link md-footer__link--next" aria-label="Next: 4.5 Model × scenario matrix">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                4.5 Model × scenario matrix
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

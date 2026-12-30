@@ -1,0 +1,2440 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/home/compare.html">
+      
+      
+        <link rel="prev" href="diffusion.html">
+      
+      
+        <link rel="next" href="../chip/index.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>vs today's boxes - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#h1-vs-todays-boxes" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              vs today's boxes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/kv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="llm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="compare.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we tested
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/die.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/bom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we tested
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="h1-vs-todays-boxes">H1 vs today's boxes<a class="headerlink" href="#h1-vs-todays-boxes" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p><strong>Question:</strong> how does H1 compare with a Mac Studio M5 Ultra and a DGX Station GB300? <strong>Answer:</strong> on 0.55–1.65T
+models H1 decodes 3.5–5.3× faster than the Mac and 1.9–5.5× faster than the DGX, because it has bandwidth over all
+of its 1 TB; on long prompts and video it about ties the DGX, at a fraction of its price and power. <strong>Depends on:</strong>
+HBF shipping at grade 2, and a runtime that keeps the flash streaming.</p>
+</div>
+<p>Sources: <code>chip/model/home_cmp_v3.py</code> → <code>chip/results/home_cmp_v3.md</code>; box BOM from <a href="../system/home.html">7.4 The H1 box</a>.
+All numbers est. unless tagged pub.</p>
+<h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
+<p>The two boxes zero compared against are opposite designs. The Mac has lots of capacity and modest bandwidth and
+compute; the DGX Station has high bandwidth and compute, but only on its first 252 GB.</p>
+<h2 id="how-we-tested">How we tested<a class="headerlink" href="#how-we-tested" title="Permanent link">&para;</a></h2>
+<p><strong>The same rules for every box.</strong> These are hardware ceilings, not measured speeds:</p>
+<ul>
+<li>Decode at batch 1 and 64K context: each memory tier streams its share of the bytes at 80% of peak, and the slowest
+  tier sets the step. The always-on weights and KV go to the fastest tier. Where a model doesn't fit, its expert bits
+  are lowered until it does.</li>
+<li>Prefill and diffusion: the DGX gets the same software rules as H1 (GEMM efficiency, chunk choice). The Mac's
+  compute is calibrated on a measured prompt rate.</li>
+<li><strong>One difference is hardware, not a rule:</strong> H1's decode pays half the per-layer launch cost of the others, because
+  its command processor walks the graph in hardware.</li>
+<li><strong>Today's runtimes reach ~27–60% of these ceilings</strong> <span class="tag-pub">pub</span>, ~78% in one case. On HL1 the
+  measured M5 Ultra figure is ~50 tok/s, against a ceiling of 104. The exception is the GLM-5.2 check under Reading 1 (36 vs 46,
+  ~78%): there one slow memory tier sets the speed and the runtime only has to stream it, while the lower figures
+  include kernel and launch overheads at full bandwidth. H1 would need an equally good runtime.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>H1</th>
+<th>Mac Studio M5 Ultra</th>
+<th>DGX Station GB300</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weight memory (Mac, DGX <span class="tag-pub">pub</span>)</td>
+<td>48 GB HBM4 + 1 TB HBF (3.07 TB/s)</td>
+<td>512 GB unified (1.2 TB/s)</td>
+<td>252 GB HBM3e (7.1 TB/s) + 496 GB LPDDR5X (0.4 TB/s)</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>16 PF FP4 / 8 PF FP8, less at the <a href="index.html#power">power caps</a></td>
+<td>~0.04 PF effective</td>
+<td>15 PF FP4 / 5 PF FP8</td>
+</tr>
+<tr>
+<td>Box power</td>
+<td>~510 W on air, ~740 W with the AIO, ~25 W idle</td>
+<td>160–340 W</td>
+<td>~1.6 kW</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>parts cost (BOM): $4.3–6.5K on air (+$80–120 for the AIO)</td>
+<td>retail: $22.3K <span class="tag-pub">pub</span></td>
+<td>retail: ~$93–95K <span class="tag-pub">pub</span></td>
+</tr>
+</tbody>
+</table>
+<p>H1's figure is a parts cost. It does not include margin or the design cost (NRE) of the chip and its software. The others are retail prices, which normally cover both.</p>
+<h2 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h2>
+<div class="viz-root"><svg viewBox="0 0 660 343" role="img" aria-label="LLM decode tokens per second for one user: H1, Mac Studio and DGX Station, per model" style="width:100%;max-width:660px;height:auto;font-family:var(--md-text-font-family,sans-serif)">
+<text x="10" y="16" class="viz-t1" font-size="13" font-weight="600">Decode tok/s, one user at 64K context (hardware ceilings, same rules)</text>
+<rect x="150" y="28" width="10" height="10" rx="2" class="viz-s1"/><text x="164" y="37" class="viz-t1" font-size="11.5">H1 (ours, on paper)</text>
+<rect x="315" y="28" width="10" height="10" rx="2" class="viz-s2"/><text x="329" y="37" class="viz-t1" font-size="11.5">Mac Studio M5 Ultra</text>
+<rect x="480" y="28" width="10" height="10" rx="2" class="viz-s3"/><text x="494" y="37" class="viz-t1" font-size="11.5">DGX Station GB300</text>
+<line x1="150.0" y1="50" x2="150.0" y2="285" class="viz-grid"/><text x="150.0" y="299" text-anchor="middle" class="viz-t2" font-size="11">0</text>
+<line x1="226.4" y1="50" x2="226.4" y2="285" class="viz-grid"/><text x="226.4" y="299" text-anchor="middle" class="viz-t2" font-size="11">100</text>
+<line x1="302.7" y1="50" x2="302.7" y2="285" class="viz-grid"/><text x="302.7" y="299" text-anchor="middle" class="viz-t2" font-size="11">200</text>
+<line x1="379.1" y1="50" x2="379.1" y2="285" class="viz-grid"/><text x="379.1" y="299" text-anchor="middle" class="viz-t2" font-size="11">300</text>
+<line x1="455.5" y1="50" x2="455.5" y2="285" class="viz-grid"/><text x="455.5" y="299" text-anchor="middle" class="viz-t2" font-size="11">400</text>
+<line x1="531.8" y1="50" x2="531.8" y2="285" class="viz-grid"/><text x="531.8" y="299" text-anchor="middle" class="viz-t2" font-size="11">500</text>
+<text x="140" y="75.5" text-anchor="end" class="viz-t1" font-size="12">HL1 DS-V4.1-Flash</text>
+<path d="M150.0,56.0 H530.1 Q534.1,56.0 534.1,60.0 V61.0 Q534.1,65.0 530.1,65.0 H150.0 Z" class="viz-s1"><title>HL1 DS-V4.1-Flash, H1 (ours, on paper): 503 tok/s at 4.5-bit experts</title></path>
+<text x="539.1" y="64" class="viz-t1" font-size="11">503</text>
+<path d="M150.0,67.0 H225.4 Q229.4,67.0 229.4,71.0 V72.0 Q229.4,76.0 225.4,76.0 H150.0 Z" class="viz-s2"><title>HL1 DS-V4.1-Flash, Mac Studio M5 Ultra: 104 tok/s at 4.5-bit experts</title></path>
+<path d="M150.0,78.0 H347.6 Q351.6,78.0 351.6,82.0 V83.0 Q351.6,87.0 347.6,87.0 H150.0 Z" class="viz-s3"><title>HL1 DS-V4.1-Flash, DGX Station GB300: 264 tok/s at 4.5-bit experts</title></path>
+<text x="140" y="120.5" text-anchor="end" class="viz-t1" font-size="12">HL2 GLM-5.3</text>
+<path d="M150.0,101.0 H274.3 Q278.3,101.0 278.3,105.0 V106.0 Q278.3,110.0 274.3,110.0 H150.0 Z" class="viz-s1"><title>HL2 GLM-5.3, H1 (ours, on paper): 168 tok/s at 4.5-bit experts</title></path>
+<text x="283.3" y="109" class="viz-t1" font-size="11">168</text>
+<path d="M150.0,112.0 H178.1 Q182.1,112.0 182.1,116.0 V117.0 Q182.1,121.0 178.1,121.0 H150.0 Z" class="viz-s2"><title>HL2 GLM-5.3, Mac Studio M5 Ultra: 42 tok/s at 4.5-bit experts</title></path>
+<path d="M150.0,123.0 H181.1 Q185.1,123.0 185.1,127.0 V128.0 Q185.1,132.0 181.1,132.0 H150.0 Z" class="viz-s3"><title>HL2 GLM-5.3, DGX Station GB300: 46 tok/s at 4.5-bit experts</title></path>
+<text x="140" y="165.5" text-anchor="end" class="viz-t1" font-size="12">HL3 Mistral-L4</text>
+<path d="M150.0,146.0 H252.9 Q256.9,146.0 256.9,150.0 V151.0 Q256.9,155.0 252.9,155.0 H150.0 Z" class="viz-s1"><title>HL3 Mistral-L4, H1 (ours, on paper): 140 tok/s at 4.5-bit experts</title></path>
+<text x="261.9" y="154" class="viz-t1" font-size="11">140</text>
+<path d="M150.0,157.0 H176.5 Q180.5,157.0 180.5,161.0 V162.0 Q180.5,166.0 176.5,166.0 H150.0 Z" class="viz-s2"><title>HL3 Mistral-L4, Mac Studio M5 Ultra: 40 tok/s at 3.3-bit experts</title></path>
+<path d="M150.0,168.0 H167.4 Q171.4,168.0 171.4,172.0 V173.0 Q171.4,177.0 167.4,177.0 H150.0 Z" class="viz-s3"><title>HL3 Mistral-L4, DGX Station GB300: 28 tok/s at 4.5-bit experts</title></path>
+<text x="140" y="210.5" text-anchor="end" class="viz-t1" font-size="12">HL4 DS-V4-Pro</text>
+<path d="M150.0,191.0 H336.1 Q340.1,191.0 340.1,195.0 V196.0 Q340.1,200.0 336.1,200.0 H150.0 Z" class="viz-s1"><title>HL4 DS-V4-Pro, H1 (ours, on paper): 249 tok/s at 3.0-bit experts</title></path>
+<text x="345.1" y="199" class="viz-t1" font-size="11">249</text>
+<path d="M150.0,202.0 H181.9 Q185.9,202.0 185.9,206.0 V207.0 Q185.9,211.0 181.9,211.0 H150.0 Z" class="viz-s2"><title>HL4 DS-V4-Pro, Mac Studio M5 Ultra: 47 tok/s at 2.2-bit experts</title></path>
+<path d="M150.0,213.0 H181.1 Q185.1,213.0 185.1,217.0 V218.0 Q185.1,222.0 181.1,222.0 H150.0 Z" class="viz-s3"><title>HL4 DS-V4-Pro, DGX Station GB300: 46 tok/s at 3.4-bit experts</title></path>
+<text x="140" y="255.5" text-anchor="end" class="viz-t1" font-size="12">HL5 Amazon-Ergo</text>
+<path d="M150.0,236.0 H246.8 Q250.8,236.0 250.8,240.0 V241.0 Q250.8,245.0 246.8,245.0 H150.0 Z" class="viz-s1"><title>HL5 Amazon-Ergo, H1 (ours, on paper): 132 tok/s at 4.5-bit experts</title></path>
+<text x="255.8" y="244" class="viz-t1" font-size="11">132</text>
+<path d="M150.0,247.0 H172.7 Q176.7,247.0 176.7,251.0 V252.0 Q176.7,256.0 172.7,256.0 H150.0 Z" class="viz-s2"><title>HL5 Amazon-Ergo, Mac Studio M5 Ultra: 35 tok/s at 3.1-bit experts</title></path>
+<path d="M150.0,258.0 H165.9 Q169.9,258.0 169.9,262.0 V263.0 Q169.9,267.0 165.9,267.0 H150.0 Z" class="viz-s3"><title>HL5 Amazon-Ergo, DGX Station GB300: 26 tok/s at 4.5-bit experts</title></path>
+<text x="10" y="325" class="viz-t2" font-size="10.5">Today's runtimes reach 27–60% of these ceilings. Est.</text><text x="10" y="339" class="viz-t2" font-size="10.5">HL4: ~3-bit experts on H1, other widths on the Mac and DGX (see the table).</text>
+</svg></div>
+
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>H1 decode tok/s (bpw)</th>
+<th>M5 Ultra</th>
+<th>DGX Station</th>
+<th>Cold 64K prompt: H1 400 W / 600 W, Mac, DGX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1 V4.1-Flash</td>
+<td><strong>503</strong> (4.5)</td>
+<td>104 (4.5)</td>
+<td>264 (4.5)</td>
+<td>0.3 / 0.3 s, 55 s, 0.3 s</td>
+</tr>
+<tr>
+<td>HL2 GLM-5.3</td>
+<td><strong>168</strong> (4.5)</td>
+<td>42 (4.5)</td>
+<td>46 (4.5)</td>
+<td>1.4 / 1.1 s, 171 s, 1.2 s</td>
+</tr>
+<tr>
+<td>HL3 Mistral L4</td>
+<td><strong>140</strong> (4.5)</td>
+<td>40 (3.3)</td>
+<td>28 (4.5)</td>
+<td>1.5 / 1.2 s, 197 s, 1.3 s</td>
+</tr>
+<tr>
+<td>HL4b V4-Pro, ~3-bit experts</td>
+<td><strong>249</strong> (3.0)</td>
+<td>47 (2.2)</td>
+<td>46 (3.4)</td>
+<td>1.0 / 0.9 s, 165 s, 1.4 s</td>
+</tr>
+<tr>
+<td>HL5 Ergo</td>
+<td><strong>132</strong> (4.5)</td>
+<td>35 (3.1)</td>
+<td>26 (4.5)</td>
+<td>1.4 / 1.2 s, 204 s, 1.2 s</td>
+</tr>
+</tbody>
+</table>
+<p>The highest ratios, 5.3× the Mac and 5.5× the DGX Station, come from HL4b, where each box runs the expert bit width
+that fits it: H1 3.0 bpw, the Mac 2.2, the DGX 3.4. On the other four models, with H1 at 4.5 bpw, the ratios are 3.5–4.8× and 1.9–5.1×.</p>
+<table>
+<thead>
+<tr>
+<th>Image / video job</th>
+<th>H1 400 W (air) / 600 W (AIO)</th>
+<th>M5 Ultra</th>
+<th>DGX Station</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FLUX.2-dev, 1 MP, 50 steps</td>
+<td>3.6 / 3.0 s</td>
+<td>~370 s</td>
+<td>3.0 s</td>
+</tr>
+<tr>
+<td>MiniMax H3, 5 s 768p</td>
+<td>41 / 35 s</td>
+<td>~3,100 s (low confidence)</td>
+<td>42 s</td>
+</tr>
+<tr>
+<td>LTX-2.5, 5 s 1080p, distilled</td>
+<td>2.4 / 2.0 s</td>
+<td>~190 s</td>
+<td>2.3 s</td>
+</tr>
+<tr>
+<td>MAGI-2 flagship (assumed shape), 10 s 1080p</td>
+<td>507 / 428 s</td>
+<td>—</td>
+<td>511 s</td>
+</tr>
+</tbody>
+</table>
+<details class="note">
+<summary>Full table: chip/results/home_cmp_v3.md</summary>
+<p>Ceilings with the same rules for all boxes (batch 1, 64K context). Expert bits lowered to fit where needed.</p>
+<p><strong>LLM decode tok/s (expert bits used)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>H1 (2 × HBF grade 2)</th>
+<th>Mac M5 Ultra 512 GB</th>
+<th>DGX Station GB300</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1 DS-V4.1-Flash</td>
+<td>503 (4.5 b)</td>
+<td>104 (4.5 b)</td>
+<td>264 (4.5 b, 74% of experts in HBM)</td>
+</tr>
+<tr>
+<td>HL2 GLM-5.3</td>
+<td>168 (4.5 b)</td>
+<td>42 (4.5 b)</td>
+<td>46 (4.5 b, 53% of experts in HBM)</td>
+</tr>
+<tr>
+<td>HL3 Mistral-L4</td>
+<td>140 (4.5 b)</td>
+<td>40 (3.3 b)</td>
+<td>28 (4.5 b, 37% of experts in HBM)</td>
+</tr>
+<tr>
+<td>HL4 DS-V4-Pro</td>
+<td>249 (3.0 b)</td>
+<td>47 (2.2 b)</td>
+<td>46 (3.4 b, 33% of experts in HBM)</td>
+</tr>
+<tr>
+<td>HL5 Amazon-Ergo</td>
+<td>132 (4.5 b)</td>
+<td>35 (3.1 b)</td>
+<td>26 (4.5 b, 35% of experts in HBM)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cold 64K prompt, seconds</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>H1 400 W (air) / 600 W (AIO)</th>
+<th>Mac M5 Ultra</th>
+<th>DGX Station</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1 DS-V4.1-Flash</td>
+<td>0.3 / 0.3</td>
+<td>55</td>
+<td>0.3</td>
+</tr>
+<tr>
+<td>HL2 GLM-5.3</td>
+<td>1.4 / 1.1</td>
+<td>171</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>HL3 Mistral-L4</td>
+<td>1.5 / 1.2</td>
+<td>197</td>
+<td>1.3</td>
+</tr>
+<tr>
+<td>HL4 DS-V4-Pro</td>
+<td>1.0 / 0.9</td>
+<td>165</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>HL5 Amazon-Ergo</td>
+<td>1.4 / 1.2</td>
+<td>204</td>
+<td>1.2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ratios (H1 on air vs each box)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Decode: H1 ÷ Mac</th>
+<th>Decode: H1 ÷ DGX</th>
+<th>Cold 64K: Mac time ÷ H1</th>
+<th>Cold 64K: DGX time ÷ H1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1 DS-V4.1-Flash</td>
+<td>4.8×</td>
+<td>1.9×</td>
+<td>159×</td>
+<td>0.79×</td>
+</tr>
+<tr>
+<td>HL2 GLM-5.3</td>
+<td>4.1×</td>
+<td>3.7×</td>
+<td>126×</td>
+<td>0.92×</td>
+</tr>
+<tr>
+<td>HL3 Mistral-L4</td>
+<td>3.5×</td>
+<td>5.0×</td>
+<td>133×</td>
+<td>0.89×</td>
+</tr>
+<tr>
+<td>HL4 DS-V4-Pro</td>
+<td>5.3×</td>
+<td>5.5×</td>
+<td>159×</td>
+<td>1.36×</td>
+</tr>
+<tr>
+<td>HL5 Amazon-Ergo</td>
+<td>3.8×</td>
+<td>5.1×</td>
+<td>142×</td>
+<td>0.86×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Diffusion / video, seconds per job</strong></p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>H1 400 W (air) / 600 W (AIO)</th>
+<th>Mac M5 Ultra</th>
+<th>DGX Station</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HD1 FLUX.2-dev, 1 MP, 50 steps</td>
+<td>3.6 / 3.0</td>
+<td>371</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td>HD1 FLUX.2-dev Turbo, 1 MP, 8 steps</td>
+<td>0.6 / 0.5</td>
+<td>59</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>HD2 FLUX 3 Klein, 1 MP, 16 steps</td>
+<td>0.2 / 0.2</td>
+<td>23</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>HD3 MiniMax H3, 5 s 768p + audio, 50 steps</td>
+<td>41.3 / 34.8</td>
+<td>3122</td>
+<td>41.8</td>
+</tr>
+<tr>
+<td>HD3 MiniMax H3, 8-step distill</td>
+<td>6.6 / 5.6</td>
+<td>500</td>
+<td>6.7</td>
+</tr>
+<tr>
+<td>HD4 MAGI-2-preview, 10 s 1080p + audio</td>
+<td>227.4 / 191.9</td>
+<td>15813</td>
+<td>239.3</td>
+</tr>
+<tr>
+<td>HD4b MAGI-2 flagship (est.), 10 s 1080p + audio</td>
+<td>507.0 / 427.8</td>
+<td>38666</td>
+<td>510.8</td>
+</tr>
+<tr>
+<td>HD4b MAGI-2 flagship (est.), 30 s 1080p + audio</td>
+<td>3408.0 / 2875.5</td>
+<td>223254</td>
+<td>3677.5</td>
+</tr>
+<tr>
+<td>HD5 LTX-2.5, 5 s 1080p + audio, distilled 8+3</td>
+<td>2.4 / 2.0</td>
+<td>188</td>
+<td>2.3</td>
+</tr>
+<tr>
+<td>HD5 LTX-2.5, full 40 steps x CFG + stage 2</td>
+<td>7.6 / 6.4</td>
+<td>683</td>
+<td>7.0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The boxes</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>H1 on air (400 W)</th>
+<th>H1 with AIO (600 W)</th>
+<th>Mac M5 Ultra 512 GB</th>
+<th>DGX Station GB300</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parts cost (BOM) / retail price</td>
+<td>$4.29–6.54K parts cost (System sysbom_v1, est.)</td>
+<td>+$80–120</td>
+<td>$22.3K retail</td>
+<td>~$93–95K retail</td>
+</tr>
+<tr>
+<td>Box AC power, full load</td>
+<td>~509 W</td>
+<td>~742 W</td>
+<td>160–340 W</td>
+<td>~1.6 kW</td>
+</tr>
+<tr>
+<td>Box AC power, decode</td>
+<td>~305 W (HL4, est.)</td>
+<td>same</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Box AC power, idle (model loaded)</td>
+<td>~24.5 W</td>
+<td>same</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Note: H1's figure is a parts cost. It does not include margin or the design cost (NRE) of the chip and its software. The others are retail prices, which normally cover both.</p>
+</details>
+<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>What sets H1 apart is bandwidth <em>with</em> capacity:</strong> 3 TB/s over all of its 1 TB. The DGX Station's experts spill
+   into its 0.4 TB/s LPDDR on every model above ~0.25 TB, so on 0.55–1.1T models it lands near the Mac. The rule checks
+   out against a measurement: GLM-5.2 at 36 tok/s with 216 GB of experts in CPU memory <span class="tag-pub">pub</span>, against our ceiling of 46.</li>
+<li><strong>The Mac is limited by capacity and compute.</strong> Models above 0.45 TB drop to 2.2–3.3 bpw, and prompts take minutes
+   (measured). Its video times are calibrated only on LLM prefill, so they could be 2–3× better than shown.</li>
+<li><strong>On long prompts, H1 about ties the DGX Station</strong> under the same software rules: on air, the DGX's cold 64K
+   prompt takes 0.79–1.36× H1's time. H1 is ahead only where the DGX must stream many experts from LPDDR (HL4b).</li>
+<li><strong>On video, H1 about ties the DGX Station</strong> on air, and is ~20% slower on images. With the AIO it is ~10–20% faster
+   on video (8 vs 5 PF of FP8 for attention), at ~740 W box AC against the DGX's ~1.6 kW.</li>
+</ol>
+<p><strong>Bottom line:</strong> H1 decodes 3.5–5.3× faster than the Mac and 1.9–5.5× faster than the DGX Station on 0.55–1.65T models,
+is minutes faster than the Mac on long prompts, and ties a ~$94K workstation on prompts and video on air (ahead with
+the AIO), for a $4.3–6.5K parts cost est. (no design cost included). Two things carry the risk: HBF that ships at grade 2, and a runtime that keeps the
+flash streaming.</p>
+<details class="history">
+<summary>What we got wrong first</summary>
+<ul>
+<li><strong>Prefill rules:</strong> the DGX first kept older prefill rules than H1. Review caught it; with the same rules,
+  H1's long-prompt lead became a tie.</li>
+<li><strong>BOM:</strong> $3.2–4.1K at first, now $4.3–6.5K est. The first package price was a placeholder; 48 GB HBM and System's
+  bottom-up box (PSU, cooler, board, x86 host) added the rest. The flash price, not public, is the main swing.</li>
+</ul>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="diffusion.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Image &amp; video">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Image & video
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../chip/index.html" class="md-footer__link md-footer__link--next" aria-label="Next: Overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

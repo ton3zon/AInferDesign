@@ -1,0 +1,3960 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/system/bom.html">
+      
+      
+        <link rel="prev" href="infra.html">
+      
+      
+        <link rel="next" href="home.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>7.3 Bottom-up BOM and the VR comparison - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#73-bottom-up-bom-and-the-vr-comparison" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7.3 Bottom-up BOM and the VR comparison
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/kv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/llm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/compare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/die.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="bom.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result-infrastructure-per-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result: infrastructure per package
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensitivity-own-vs-merchant-silicon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensitivity: own vs merchant silicon
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sensitivity: own vs merchant silicon">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#question_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-we-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we tested
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result-sweet-cost-vr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result (Sweet, cost ÷ VR)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result-infrastructure-per-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result: infrastructure per package
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensitivity-own-vs-merchant-silicon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensitivity: own vs merchant silicon
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sensitivity: own vs merchant silicon">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#question_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-we-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we tested
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result-sweet-cost-vr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result (Sweet, cost ÷ VR)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="73-bottom-up-bom-and-the-vr-comparison">7.3 Bottom-up BOM and the VR comparison<a class="headerlink" href="#73-bottom-up-bom-and-the-vr-comparison" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p><strong>Question:</strong> the early models priced everything around a package as +100% of its cost. Is that right, and does
+the comparison with VR NVL72 hold up against a real bill of materials?</p>
+<p><strong>Answer:</strong> no, it's ~135% for D2 and more for P1. But VR pays the same ratio priced the same way, so the
+comparison holds. Buying the switch chip at merchant prices costs +3–4%. Buying all the silicon costs +15–19%,
+which would leave us behind VR on every model.</p>
+<p><strong>Decision:</strong> the cost basis (our own or a cost-plus switch) stays the reference. The merchant switch is the risk case.</p>
+</div>
+<p><em>Sources: <code>system/model/sysbom_v1.py</code>, <code>system/model/matrix_sys_v3.py</code>, <code>system/results/sysbom_v1.md</code>,
+<code>system/results/matrix_sys_v3.md</code>. The cost and speed of the whole design against VR are in
+<a href="../dc/matrix.html">4.5</a>.</em></p>
+<h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
+<p>The fleet models charged the system around each package as <strong>+100% of the package's capex</strong>: trays, host, network
+cards, switches, cables, power, cooling, rack. Is that right? And does the comparison with VR NVL72 hold up against a
+real bill of materials, priced the same way for both?</p>
+<h2 id="method">Method<a class="headerlink" href="#method" title="Permanent link">&para;</a></h2>
+<p><code>system/model/sysbom_v1.py</code> builds each rack item by item, then spreads the cost per package.</p>
+<ul>
+<li><strong>Our racks:</strong> the D2 pod rack, the P1 rack, and the KV tiers per tray.</li>
+<li><strong>VR NVL72 by the same rules:</strong> both as shipped (1.6T of scale-out per GPU) and with our 800G per GPU.</li>
+<li><strong>Two price bases:</strong> <em>cost</em> (no vendor margin, the way the models price the dies) and <em>buy</em> (merchant prices for
+  the CPU, network cards, DPU and switch silicon).</li>
+<li><strong>Calibration:</strong> the same method gives VR ~$10.0K per GPU of in-rack infrastructure. Public analyst figures give
+  ~$9.7K per GPU <span class="tag-pub">pub</span>.</li>
+<li><strong>2026 prices</strong> (est.): DRAM $20/GB, HBM4 $600 per stack; SSD prices from 2026 contract levels.</li>
+</ul>
+<h2 id="result-infrastructure-per-package">Result: infrastructure per package<a class="headerlink" href="#result-infrastructure-per-package" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Per package (est., revised package prices)</th>
+<th>Package</th>
+<th>Infra (cost)</th>
+<th>Overhead</th>
+<th>Infra (buy)</th>
+<th>Infra W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D2</td>
+<td>$8,700</td>
+<td><strong>$11,722</strong></td>
+<td><strong>135%</strong></td>
+<td>$19,098</td>
+<td>488</td>
+</tr>
+<tr>
+<td>P1 (48 GB, no inter-tray cables)</td>
+<td>$2,300</td>
+<td>$4,073</td>
+<td>177%</td>
+<td>$6,172</td>
+<td>130</td>
+</tr>
+<tr>
+<td>VR GPU, 800G per GPU</td>
+<td>$8,700</td>
+<td>$11,724</td>
+<td>135%</td>
+<td>$18,451</td>
+<td>542</td>
+</tr>
+<tr>
+<td>VR GPU, as shipped</td>
+<td>$8,700</td>
+<td>$13,878</td>
+<td>160%</td>
+<td>$24,154</td>
+<td>614</td>
+</tr>
+</tbody>
+</table>
+<p>D2 infrastructure splits as scale-up 28%, scale-out 19%, tray build 16%, power and cooling 13%, rack, management and
+spares 13%, and host 11%.</p>
+<p><strong>What it says:</strong></p>
+<ul>
+<li><strong>The +100% rule was too low</strong>, by about a third for D2.</li>
+<li><strong>It was far too low for P1.</strong> A 1 kW package carries almost the same infrastructure as a much more expensive one.</li>
+<li><strong>VR pays the same ratio.</strong> Most of the cost scales with watts and ports, not with the chip's price.</li>
+</ul>
+<p><strong>Per pod, cost basis (est.):</strong> D2 rack $1.31M at 168 kW; P1 rack $0.82M at 142 kW. A pod with its P1 share and KV
+tiers is ~$2.4–2.8M and ~310 kW.</p>
+<details class="note">
+<summary>Full BOM: system/results/sysbom_v1.md</summary>
+<p>All est., Dec 2026. 'cost' = cost-equivalent (no vendor margin, the rule the models use for the dies); 'buy' =
+merchant price for the CPU, network cards, DPU and switch silicon. Packages at the revised package prices (the
+site's base): D2 and VR $8,700; P1 is the 48 GB package ($2,300) in trays of 8, without inter-tray cables.</p>
+<p><strong>Summary per package</strong></p>
+<table>
+<thead>
+<tr>
+<th>Rack</th>
+<th>package capex</th>
+<th>infra $/pkg (cost)</th>
+<th>overhead (cost)</th>
+<th>infra $/pkg (buy)</th>
+<th>overhead (buy)</th>
+<th>infra W/pkg</th>
+<th>rack kW (TDP)</th>
+<th>rack $ (cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours: D2 pod rack (64 D2)</td>
+<td>$8,700</td>
+<td>$11,722</td>
+<td>135%</td>
+<td>$19,098</td>
+<td>220%</td>
+<td>488</td>
+<td>168</td>
+<td>$1.31M</td>
+</tr>
+<tr>
+<td>Ours: P1 rack (128 P1, 48 GB, tray of 8)</td>
+<td>$2,300</td>
+<td>$4,073</td>
+<td>177%</td>
+<td>$6,172</td>
+<td>268%</td>
+<td>130</td>
+<td>142</td>
+<td>$0.82M</td>
+</tr>
+<tr>
+<td>VR NVL72 (72 GPUs)</td>
+<td>$8,700</td>
+<td>$13,878</td>
+<td>160%</td>
+<td>$24,154</td>
+<td>278%</td>
+<td>614</td>
+<td>188</td>
+<td>$1.63M</td>
+</tr>
+<tr>
+<td>VR NVL72, 800G/GPU scale-out</td>
+<td>$8,700</td>
+<td>$11,724</td>
+<td>135%</td>
+<td>$18,451</td>
+<td>212%</td>
+<td>542</td>
+<td>183</td>
+<td>$1.47M</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ours: D2 pod rack (64 D2)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>qty</th>
+<th>cost $</th>
+<th>buy $</th>
+<th>W</th>
+<th>$/pkg (cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>host CPU (64 cores, Gen6)</td>
+<td>16</td>
+<td>16,000</td>
+<td>56,000</td>
+<td>5,600</td>
+<td>250</td>
+</tr>
+<tr>
+<td>host DRAM, 128 GB</td>
+<td>16</td>
+<td>40,960</td>
+<td>40,960</td>
+<td>320</td>
+<td>640</td>
+</tr>
+<tr>
+<td>800G network card</td>
+<td>64</td>
+<td>38,400</td>
+<td>128,000</td>
+<td>1,920</td>
+<td>600</td>
+</tr>
+<tr>
+<td>front-end network card / DPU</td>
+<td>16</td>
+<td>16,000</td>
+<td>56,000</td>
+<td>1,200</td>
+<td>250</td>
+</tr>
+<tr>
+<td>boot SSD</td>
+<td>16</td>
+<td>4,000</td>
+<td>4,000</td>
+<td>128</td>
+<td>62</td>
+</tr>
+<tr>
+<td>BMC and sensors</td>
+<td>16</td>
+<td>6,400</td>
+<td>6,400</td>
+<td>240</td>
+<td>100</td>
+</tr>
+<tr>
+<td>tray board</td>
+<td>16</td>
+<td>56,000</td>
+<td>56,000</td>
+<td>0</td>
+<td>875</td>
+</tr>
+<tr>
+<td>package power stage (2 kW)</td>
+<td>64</td>
+<td>31,360</td>
+<td>31,360</td>
+<td>0</td>
+<td>490</td>
+</tr>
+<tr>
+<td>CPU power stage</td>
+<td>16</td>
+<td>2,400</td>
+<td>2,400</td>
+<td>0</td>
+<td>38</td>
+</tr>
+<tr>
+<td>x4 flyover and tray-edge connector</td>
+<td>1152</td>
+<td>57,600</td>
+<td>57,600</td>
+<td>0</td>
+<td>900</td>
+</tr>
+<tr>
+<td>cold plates, tray manifold</td>
+<td>16</td>
+<td>36,800</td>
+<td>36,800</td>
+<td>0</td>
+<td>575</td>
+</tr>
+<tr>
+<td>tray chassis and fans</td>
+<td>16</td>
+<td>19,200</td>
+<td>19,200</td>
+<td>1,600</td>
+<td>300</td>
+</tr>
+<tr>
+<td>tray assembly</td>
+<td>16</td>
+<td>12,800</td>
+<td>12,800</td>
+<td>0</td>
+<td>200</td>
+</tr>
+<tr>
+<td>scale-up switch chip (102.4T)</td>
+<td>9</td>
+<td>22,500</td>
+<td>162,000</td>
+<td>9,000</td>
+<td>352</td>
+</tr>
+<tr>
+<td>switch tray without chip</td>
+<td>9</td>
+<td>54,000</td>
+<td>54,000</td>
+<td>2,700</td>
+<td>844</td>
+</tr>
+<tr>
+<td>spine (copper, scale-up)</td>
+<td>9216</td>
+<td>73,728</td>
+<td>73,728</td>
+<td>0</td>
+<td>1,152</td>
+</tr>
+<tr>
+<td>rack and cable management</td>
+<td>1</td>
+<td>12,000</td>
+<td>12,000</td>
+<td>0</td>
+<td>188</td>
+</tr>
+<tr>
+<td>rack management, time sync</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>150</td>
+<td>78</td>
+</tr>
+<tr>
+<td>rack manifolds and hoses</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>0</td>
+<td>78</td>
+</tr>
+<tr>
+<td>scale-out share per 800G port</td>
+<td>72</td>
+<td>104,256</td>
+<td>249,120</td>
+<td>2,880</td>
+<td>1,629</td>
+</tr>
+<tr>
+<td>weight store share</td>
+<td>1</td>
+<td>30,000</td>
+<td>30,000</td>
+<td>600</td>
+<td>469</td>
+</tr>
+<tr>
+<td>power shelves, BBU, busbar</td>
+<td>1</td>
+<td>33,639</td>
+<td>33,639</td>
+<td>0</td>
+<td>526</td>
+</tr>
+<tr>
+<td>CDU share</td>
+<td>1</td>
+<td>21,866</td>
+<td>21,866</td>
+<td>0</td>
+<td>342</td>
+</tr>
+<tr>
+<td>conversion loss</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>4,899</td>
+<td>0</td>
+</tr>
+<tr>
+<td>integration + test</td>
+<td>1</td>
+<td>25,134</td>
+<td>34,213</td>
+<td>0</td>
+<td>393</td>
+</tr>
+<tr>
+<td>spares pool</td>
+<td>1</td>
+<td>25,134</td>
+<td>34,213</td>
+<td>0</td>
+<td>393</td>
+</tr>
+<tr>
+<td><strong>total infra</strong></td>
+<td></td>
+<td>750,177</td>
+<td>1,222,300</td>
+<td>31,237</td>
+<td>11,722</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ours: P1 rack (128 P1, 48 GB, tray of 8)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>qty</th>
+<th>cost $</th>
+<th>buy $</th>
+<th>W</th>
+<th>$/pkg (cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>host CPU (64 cores, Gen6)</td>
+<td>16</td>
+<td>16,000</td>
+<td>56,000</td>
+<td>5,600</td>
+<td>125</td>
+</tr>
+<tr>
+<td>host DRAM, 128 GB</td>
+<td>16</td>
+<td>40,960</td>
+<td>40,960</td>
+<td>320</td>
+<td>320</td>
+</tr>
+<tr>
+<td>800G network card</td>
+<td>64</td>
+<td>38,400</td>
+<td>128,000</td>
+<td>1,920</td>
+<td>300</td>
+</tr>
+<tr>
+<td>boot SSD</td>
+<td>16</td>
+<td>4,000</td>
+<td>4,000</td>
+<td>128</td>
+<td>31</td>
+</tr>
+<tr>
+<td>BMC and sensors</td>
+<td>16</td>
+<td>6,400</td>
+<td>6,400</td>
+<td>240</td>
+<td>50</td>
+</tr>
+<tr>
+<td>tray board</td>
+<td>16</td>
+<td>56,000</td>
+<td>56,000</td>
+<td>0</td>
+<td>438</td>
+</tr>
+<tr>
+<td>package power stage (1 kW)</td>
+<td>128</td>
+<td>38,400</td>
+<td>38,400</td>
+<td>0</td>
+<td>300</td>
+</tr>
+<tr>
+<td>CPU power stage</td>
+<td>16</td>
+<td>2,400</td>
+<td>2,400</td>
+<td>0</td>
+<td>19</td>
+</tr>
+<tr>
+<td>x4 flyover and tray-edge connector</td>
+<td>1152</td>
+<td>57,600</td>
+<td>57,600</td>
+<td>0</td>
+<td>450</td>
+</tr>
+<tr>
+<td>cold plates, tray manifold</td>
+<td>16</td>
+<td>36,800</td>
+<td>36,800</td>
+<td>0</td>
+<td>288</td>
+</tr>
+<tr>
+<td>tray chassis and fans</td>
+<td>16</td>
+<td>19,200</td>
+<td>19,200</td>
+<td>1,600</td>
+<td>150</td>
+</tr>
+<tr>
+<td>tray assembly</td>
+<td>16</td>
+<td>12,800</td>
+<td>12,800</td>
+<td>0</td>
+<td>100</td>
+</tr>
+<tr>
+<td>inter-tray cables: none (tray of 8)</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>rack and cable management</td>
+<td>1</td>
+<td>12,000</td>
+<td>12,000</td>
+<td>0</td>
+<td>94</td>
+</tr>
+<tr>
+<td>rack management, time sync</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>150</td>
+<td>39</td>
+</tr>
+<tr>
+<td>rack manifolds and hoses</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>0</td>
+<td>39</td>
+</tr>
+<tr>
+<td>scale-out share per 800G port</td>
+<td>64</td>
+<td>92,672</td>
+<td>221,440</td>
+<td>2,560</td>
+<td>724</td>
+</tr>
+<tr>
+<td>power shelves, BBU, busbar</td>
+<td>1</td>
+<td>28,419</td>
+<td>28,419</td>
+<td>0</td>
+<td>222</td>
+</tr>
+<tr>
+<td>CDU share</td>
+<td>1</td>
+<td>18,473</td>
+<td>18,473</td>
+<td>0</td>
+<td>144</td>
+</tr>
+<tr>
+<td>conversion loss</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>4,139</td>
+<td>0</td>
+</tr>
+<tr>
+<td>integration + test</td>
+<td>1</td>
+<td>15,422</td>
+<td>20,589</td>
+<td>0</td>
+<td>120</td>
+</tr>
+<tr>
+<td>spares pool</td>
+<td>1</td>
+<td>15,422</td>
+<td>20,589</td>
+<td>0</td>
+<td>120</td>
+</tr>
+<tr>
+<td><strong>total infra</strong></td>
+<td></td>
+<td>521,368</td>
+<td>790,071</td>
+<td>16,657</td>
+<td>4,073</td>
+</tr>
+</tbody>
+</table>
+<p><strong>VR NVL72 (72 GPUs)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>qty</th>
+<th>cost $</th>
+<th>buy $</th>
+<th>W</th>
+<th>$/pkg (cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vera CPU</td>
+<td>36</td>
+<td>25,344</td>
+<td>25,344</td>
+<td>10,800</td>
+<td>352</td>
+</tr>
+<tr>
+<td>host DRAM, 128 GB</td>
+<td>18</td>
+<td>46,080</td>
+<td>46,080</td>
+<td>360</td>
+<td>640</td>
+</tr>
+<tr>
+<td>800G network card</td>
+<td>144</td>
+<td>86,400</td>
+<td>288,000</td>
+<td>4,320</td>
+<td>1,200</td>
+</tr>
+<tr>
+<td>front-end network card / DPU</td>
+<td>18</td>
+<td>18,000</td>
+<td>63,000</td>
+<td>1,350</td>
+<td>250</td>
+</tr>
+<tr>
+<td>boot SSD</td>
+<td>18</td>
+<td>4,500</td>
+<td>4,500</td>
+<td>144</td>
+<td>62</td>
+</tr>
+<tr>
+<td>BMC and sensors</td>
+<td>18</td>
+<td>7,200</td>
+<td>7,200</td>
+<td>270</td>
+<td>100</td>
+</tr>
+<tr>
+<td>tray board</td>
+<td>18</td>
+<td>63,000</td>
+<td>63,000</td>
+<td>0</td>
+<td>875</td>
+</tr>
+<tr>
+<td>package power stage (2 kW)</td>
+<td>72</td>
+<td>35,280</td>
+<td>35,280</td>
+<td>0</td>
+<td>490</td>
+</tr>
+<tr>
+<td>CPU power stage</td>
+<td>36</td>
+<td>5,400</td>
+<td>5,400</td>
+<td>0</td>
+<td>75</td>
+</tr>
+<tr>
+<td>x4 flyover and tray-edge connector</td>
+<td>1296</td>
+<td>64,800</td>
+<td>64,800</td>
+<td>0</td>
+<td>900</td>
+</tr>
+<tr>
+<td>tray chassis and fans</td>
+<td>18</td>
+<td>21,600</td>
+<td>21,600</td>
+<td>1,800</td>
+<td>300</td>
+</tr>
+<tr>
+<td>tray assembly</td>
+<td>18</td>
+<td>14,400</td>
+<td>14,400</td>
+<td>0</td>
+<td>200</td>
+</tr>
+<tr>
+<td>scale-up switch chip (102.4T)</td>
+<td>10.125</td>
+<td>25,312</td>
+<td>182,250</td>
+<td>10,125</td>
+<td>352</td>
+</tr>
+<tr>
+<td>switch tray without chip</td>
+<td>9</td>
+<td>54,000</td>
+<td>54,000</td>
+<td>2,700</td>
+<td>750</td>
+</tr>
+<tr>
+<td>spine (copper, scale-up)</td>
+<td>10368</td>
+<td>82,944</td>
+<td>82,944</td>
+<td>0</td>
+<td>1,152</td>
+</tr>
+<tr>
+<td>rack and cable management</td>
+<td>1</td>
+<td>12,000</td>
+<td>12,000</td>
+<td>0</td>
+<td>167</td>
+</tr>
+<tr>
+<td>rack management, time sync</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>150</td>
+<td>69</td>
+</tr>
+<tr>
+<td>rack manifolds and hoses</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>0</td>
+<td>69</td>
+</tr>
+<tr>
+<td>scale-out share per 800G port</td>
+<td>153</td>
+<td>221,544</td>
+<td>529,380</td>
+<td>6,120</td>
+<td>3,077</td>
+</tr>
+<tr>
+<td>cold plates, tray manifold</td>
+<td>18</td>
+<td>46,800</td>
+<td>46,800</td>
+<td>0</td>
+<td>650</td>
+</tr>
+<tr>
+<td>weight store share</td>
+<td>1</td>
+<td>30,000</td>
+<td>30,000</td>
+<td>600</td>
+<td>417</td>
+</tr>
+<tr>
+<td>power shelves, BBU, busbar</td>
+<td>1</td>
+<td>37,644</td>
+<td>37,644</td>
+<td>0</td>
+<td>523</td>
+</tr>
+<tr>
+<td>CDU share</td>
+<td>1</td>
+<td>24,469</td>
+<td>24,469</td>
+<td>0</td>
+<td>340</td>
+</tr>
+<tr>
+<td>conversion loss</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>5,482</td>
+<td>0</td>
+</tr>
+<tr>
+<td>integration + test</td>
+<td>1</td>
+<td>31,262</td>
+<td>45,490</td>
+<td>0</td>
+<td>434</td>
+</tr>
+<tr>
+<td>spares pool</td>
+<td>1</td>
+<td>31,262</td>
+<td>45,490</td>
+<td>0</td>
+<td>434</td>
+</tr>
+<tr>
+<td><strong>total infra</strong></td>
+<td></td>
+<td>999,242</td>
+<td>1,739,071</td>
+<td>44,221</td>
+<td>13,878</td>
+</tr>
+</tbody>
+</table>
+<p><strong>VR NVL72, 800G/GPU scale-out</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>qty</th>
+<th>cost $</th>
+<th>buy $</th>
+<th>W</th>
+<th>$/pkg (cost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vera CPU</td>
+<td>36</td>
+<td>25,344</td>
+<td>25,344</td>
+<td>10,800</td>
+<td>352</td>
+</tr>
+<tr>
+<td>host DRAM, 128 GB</td>
+<td>18</td>
+<td>46,080</td>
+<td>46,080</td>
+<td>360</td>
+<td>640</td>
+</tr>
+<tr>
+<td>800G network card</td>
+<td>72</td>
+<td>43,200</td>
+<td>144,000</td>
+<td>2,160</td>
+<td>600</td>
+</tr>
+<tr>
+<td>front-end network card / DPU</td>
+<td>18</td>
+<td>18,000</td>
+<td>63,000</td>
+<td>1,350</td>
+<td>250</td>
+</tr>
+<tr>
+<td>boot SSD</td>
+<td>18</td>
+<td>4,500</td>
+<td>4,500</td>
+<td>144</td>
+<td>62</td>
+</tr>
+<tr>
+<td>BMC and sensors</td>
+<td>18</td>
+<td>7,200</td>
+<td>7,200</td>
+<td>270</td>
+<td>100</td>
+</tr>
+<tr>
+<td>tray board</td>
+<td>18</td>
+<td>63,000</td>
+<td>63,000</td>
+<td>0</td>
+<td>875</td>
+</tr>
+<tr>
+<td>package power stage (2 kW)</td>
+<td>72</td>
+<td>35,280</td>
+<td>35,280</td>
+<td>0</td>
+<td>490</td>
+</tr>
+<tr>
+<td>CPU power stage</td>
+<td>36</td>
+<td>5,400</td>
+<td>5,400</td>
+<td>0</td>
+<td>75</td>
+</tr>
+<tr>
+<td>x4 flyover and tray-edge connector</td>
+<td>1296</td>
+<td>64,800</td>
+<td>64,800</td>
+<td>0</td>
+<td>900</td>
+</tr>
+<tr>
+<td>tray chassis and fans</td>
+<td>18</td>
+<td>21,600</td>
+<td>21,600</td>
+<td>1,800</td>
+<td>300</td>
+</tr>
+<tr>
+<td>tray assembly</td>
+<td>18</td>
+<td>14,400</td>
+<td>14,400</td>
+<td>0</td>
+<td>200</td>
+</tr>
+<tr>
+<td>scale-up switch chip (102.4T)</td>
+<td>10.125</td>
+<td>25,312</td>
+<td>182,250</td>
+<td>10,125</td>
+<td>352</td>
+</tr>
+<tr>
+<td>switch tray without chip</td>
+<td>9</td>
+<td>54,000</td>
+<td>54,000</td>
+<td>2,700</td>
+<td>750</td>
+</tr>
+<tr>
+<td>spine (copper, scale-up)</td>
+<td>10368</td>
+<td>82,944</td>
+<td>82,944</td>
+<td>0</td>
+<td>1,152</td>
+</tr>
+<tr>
+<td>rack and cable management</td>
+<td>1</td>
+<td>12,000</td>
+<td>12,000</td>
+<td>0</td>
+<td>167</td>
+</tr>
+<tr>
+<td>rack management, time sync</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>150</td>
+<td>69</td>
+</tr>
+<tr>
+<td>rack manifolds and hoses</td>
+<td>1</td>
+<td>5,000</td>
+<td>5,000</td>
+<td>0</td>
+<td>69</td>
+</tr>
+<tr>
+<td>scale-out share per 800G port</td>
+<td>81</td>
+<td>117,288</td>
+<td>280,260</td>
+<td>3,240</td>
+<td>1,629</td>
+</tr>
+<tr>
+<td>cold plates, tray manifold</td>
+<td>18</td>
+<td>46,800</td>
+<td>46,800</td>
+<td>0</td>
+<td>650</td>
+</tr>
+<tr>
+<td>weight store share</td>
+<td>1</td>
+<td>30,000</td>
+<td>30,000</td>
+<td>600</td>
+<td>417</td>
+</tr>
+<tr>
+<td>power shelves, BBU, busbar</td>
+<td>1</td>
+<td>36,606</td>
+<td>36,606</td>
+<td>0</td>
+<td>508</td>
+</tr>
+<tr>
+<td>CDU share</td>
+<td>1</td>
+<td>23,794</td>
+<td>23,794</td>
+<td>0</td>
+<td>330</td>
+</tr>
+<tr>
+<td>conversion loss</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>5,331</td>
+<td>0</td>
+</tr>
+<tr>
+<td>integration + test</td>
+<td>1</td>
+<td>28,279</td>
+<td>37,593</td>
+<td>0</td>
+<td>393</td>
+</tr>
+<tr>
+<td>spares pool</td>
+<td>1</td>
+<td>28,279</td>
+<td>37,593</td>
+<td>0</td>
+<td>393</td>
+</tr>
+<tr>
+<td><strong>total infra</strong></td>
+<td></td>
+<td>844,106</td>
+<td>1,328,444</td>
+<td>39,030</td>
+<td>11,724</td>
+</tr>
+</tbody>
+</table>
+<p><strong>KV tiers per D2 tray (priced in the KV model, not in infra)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>DRAM tier $</th>
+<th>NVMe tier $</th>
+<th>per tray</th>
+<th>per D2</th>
+<th>W per tray</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>low (0.5 TB, 2 drives)</td>
+<td>10,000</td>
+<td>11,000</td>
+<td>21,000</td>
+<td>5,250</td>
+<td>128</td>
+</tr>
+<tr>
+<td>high (1.6 TB, 5 drives)</td>
+<td>32,000</td>
+<td>27,500</td>
+<td>59,500</td>
+<td>14,875</td>
+<td>375</td>
+</tr>
+</tbody>
+</table>
+<p><strong>H1 home box BOM (est.)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>low $</th>
+<th>high $</th>
+<th>basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 package: die</td>
+<td>700</td>
+<td>700</td>
+<td>model die cost</td>
+</tr>
+<tr>
+<td>H1 package: HBM4 48 GB 16-high</td>
+<td>850</td>
+<td>950</td>
+<td>est.</td>
+</tr>
+<tr>
+<td>H1 package: HBF 2 x 512 GiB</td>
+<td>500</td>
+<td>1,500</td>
+<td>no public price; NAND up 2-3x in 2026 widens the range</td>
+</tr>
+<tr>
+<td>H1 package: substrate, interposer, assembly</td>
+<td>1,000</td>
+<td>1,500</td>
+<td>est. (package review)</td>
+</tr>
+<tr>
+<td>board: 8-10 layer PCB, ~800 A core VR, standby rail, EC</td>
+<td>250</td>
+<td>350</td>
+<td>est.</td>
+</tr>
+<tr>
+<td>host SoC, x86 mobile H-class (Core Ultra H class: Gen5 x8 for a dGPU + Gen4 lanes; Ryzen AI class as 2nd source, Gen4 x8): Gen5 x8 to H1, Gen4 x4 to M.2, 10GbE, USB-C; Linux, one ISA with the data-center host</td>
+<td>200</td>
+<td>350</td>
+<td>est.; was laptop-class Arm $150-250 (immature Linux). Low H-class SKU</td>
+</tr>
+<tr>
+<td>host LPDDR5X 24 GB, soldered (LLM ~6-10 GB, with diffusion + add-ons ~12-18 GB)</td>
+<td>225</td>
+<td>300</td>
+<td>~$10-12/GB, 2026 est.; was 16 GB $150-200</td>
+</tr>
+<tr>
+<td>boot flash eMMC/UFS 128 GB (OS + software only)</td>
+<td>15</td>
+<td>25</td>
+<td></td>
+</tr>
+<tr>
+<td>empty M.2 slot + USB-C port (model library is optional: 4 TB Gen4 QLC +$550-650)</td>
+<td>5</td>
+<td>10</td>
+<td>Dec 2026 retail ~$130-170/TB</td>
+</tr>
+<tr>
+<td>10GbE + Wi-Fi 7</td>
+<td>50</td>
+<td>70</td>
+<td></td>
+</tr>
+<tr>
+<td>PSU ~1 kW, 12 V-only, burst-mode light load (&gt;=85% at 20 W)</td>
+<td>180</td>
+<td>250</td>
+<td>est.</td>
+</tr>
+<tr>
+<td>cooler: stepped vapor-chamber plate over die + HBM + 2 HBF on a bare die, dual-tower fin stack, 3 x 120/140 fans; 400 W default on air</td>
+<td>150</td>
+<td>220</td>
+<td>est.; 360 mm AIO tier for 600 W sustained: +80-120</td>
+</tr>
+<tr>
+<td>chassis ~20-25 L, rear panel</td>
+<td>100</td>
+<td>150</td>
+<td></td>
+</tr>
+<tr>
+<td>box-link option: 3 x OSFP/QSFP-DD rear cages + flyover</td>
+<td>0</td>
+<td>60</td>
+<td>optional part</td>
+</tr>
+<tr>
+<td>assembly, test, packaging</td>
+<td>60</td>
+<td>100</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>package subtotal</strong></td>
+<td>3,050</td>
+<td>4,650</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>box total</strong></td>
+<td>4,285</td>
+<td>6,535</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>DC W (pkg + host + DRAM + SSD + NIC + fans + VR loss)</th>
+<th>AC W (est. PSU curve)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full on air (400 W default cap)</td>
+<td>478.0 (400 + 12 + 3 + 5 + 4 + 20 + 34)</td>
+<td>508.5</td>
+</tr>
+<tr>
+<td>full 600 W (360 mm AIO, or ~1-1.5 min bursts on air)</td>
+<td>697.0 (600 + 12 + 3 + 5 + 4 + 25 + 48)</td>
+<td>741.5</td>
+</tr>
+<tr>
+<td>decode (package ~245 W, typical of the ~240–280 W range)</td>
+<td>291.0 (245 + 8 + 2 + 3 + 3 + 8 + 22)</td>
+<td>309.6</td>
+</tr>
+<tr>
+<td>idle, model loaded</td>
+<td>20.8 (10 + 6 + 1 + 0.3 + 1 + 0.5 + 2)</td>
+<td>24.5</td>
+</tr>
+<tr>
+<td>standby</td>
+<td>10.3 (3 + 4 + 1 + 0.3 + 1 + 0 + 1)</td>
+<td>12.1</td>
+</tr>
+<tr>
+<td>yearly, light: 2 h active (~300 W DC), 6 h idle, 16 h standby</td>
+<td></td>
+<td><strong>357 kWh/yr</strong> ($54 at $0.15, $107 at $0.30)</td>
+</tr>
+<tr>
+<td>yearly, heavy: 8 h active (~350 W DC), 16 h idle</td>
+<td></td>
+<td><strong>1,230 kWh/yr</strong> ($185 at $0.15, $369 at $0.30)</td>
+</tr>
+<tr>
+<td>yearly, always-on agent: 24 h decoding (box power as the decode row)</td>
+<td></td>
+<td><strong>2,712 kWh/yr</strong> ($407 at $0.15, $814 at $0.30)</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="sensitivity-own-vs-merchant-silicon">Sensitivity: own vs merchant silicon<a class="headerlink" href="#sensitivity-own-vs-merchant-silicon" title="Permanent link">&para;</a></h2>
+<h3 id="question_1">Question<a class="headerlink" href="#question_1" title="Permanent link">&para;</a></h3>
+<p>The base case prices our CPU, network card, DPU and switch at cost, the way NVIDIA's own parts are priced. What if we
+buy them?</p>
+<h3 id="how-we-tested">How we tested<a class="headerlink" href="#how-we-tested" title="Permanent link">&para;</a></h3>
+<p><code>system/model/matrix_sys_v3.py</code> re-runs four cases on the base of <a href="../dc/matrix.html">4.5</a>. Case C reproduces that base.</p>
+<h3 id="result-sweet-cost-vr">Result (Sweet, cost ÷ VR)<a class="headerlink" href="#result-sweet-cost-vr" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+<th>vs C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: cost basis</td>
+<td>1.11</td>
+<td>0.98</td>
+<td>0.98</td>
+<td>0.94</td>
+<td>0.99</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>1.15</td>
+<td>1.01</td>
+<td>1.01</td>
+<td>0.98</td>
+<td>1.03</td>
+<td>+3–4%</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>1.32</td>
+<td>1.13</td>
+<td>1.13</td>
+<td>1.10</td>
+<td>1.16</td>
+<td>+15–19%</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>1.12</td>
+<td>0.98</td>
+<td>0.98</td>
+<td>0.94</td>
+<td>0.99</td>
+<td>+0.2–1.0%</td>
+</tr>
+</tbody>
+</table>
+<details class="note">
+<summary>Full table: system/results/matrix_sys_v3.md</summary>
+<p>Base = the design of 4.5: revised package prices, 1 spare per pod on both sides (ours 1 in 64, VR 1 in 72, idling at 150 W).
+Blended over the scenario mix, without the 1M-token scenario (S7). $/B = $ per billion tokens.
+Ratios: ours ÷ VR NVL72, both priced by the same case's rules. 'vs C' = change against the base.</p>
+<p><strong>Sweet: cost ours ÷ VR</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>1.110</td>
+<td>0.981</td>
+<td>0.982</td>
+<td>0.942</td>
+<td>0.993</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>1.154</td>
+<td>1.012</td>
+<td>1.008</td>
+<td>0.980</td>
+<td>1.032</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>1.316</td>
+<td>1.132</td>
+<td>1.129</td>
+<td>1.099</td>
+<td>1.157</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>1.121</td>
+<td>0.983</td>
+<td>0.984</td>
+<td>0.943</td>
+<td>0.995</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: cost vs C (the base)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>+4.0%</td>
+<td>+3.2%</td>
+<td>+2.7%</td>
+<td>+4.0%</td>
+<td>+3.9%</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>+18.5%</td>
+<td>+15.4%</td>
+<td>+14.9%</td>
+<td>+16.7%</td>
+<td>+16.5%</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>+1.0%</td>
+<td>+0.2%</td>
+<td>+0.2%</td>
+<td>+0.2%</td>
+<td>+0.2%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: ours $/B</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>0.181</td>
+<td>1.696</td>
+<td>1.198</td>
+<td>3.208</td>
+<td>2.567</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>0.188</td>
+<td>1.750</td>
+<td>1.229</td>
+<td>3.337</td>
+<td>2.667</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>0.215</td>
+<td>1.957</td>
+<td>1.376</td>
+<td>3.743</td>
+<td>2.992</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>0.178</td>
+<td>1.660</td>
+<td>1.171</td>
+<td>3.134</td>
+<td>2.510</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: speed ours ÷ VR</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>1.06</td>
+<td>1.30</td>
+<td>1.20</td>
+<td>1.05</td>
+<td>1.16</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>1.06</td>
+<td>1.30</td>
+<td>1.20</td>
+<td>1.05</td>
+<td>1.16</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>1.06</td>
+<td>1.30</td>
+<td>1.20</td>
+<td>1.05</td>
+<td>1.16</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>1.07</td>
+<td>1.30</td>
+<td>1.20</td>
+<td>1.05</td>
+<td>1.16</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: cost ours ÷ VR</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>1.035</td>
+<td>0.926</td>
+<td>0.935</td>
+<td>0.957</td>
+<td>0.940</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>1.066</td>
+<td>0.949</td>
+<td>0.959</td>
+<td>0.987</td>
+<td>0.962</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>1.216</td>
+<td>1.054</td>
+<td>1.060</td>
+<td>1.100</td>
+<td>1.073</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>1.038</td>
+<td>0.929</td>
+<td>0.937</td>
+<td>0.962</td>
+<td>0.942</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: cost vs C (the base)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>+2.9%</td>
+<td>+2.4%</td>
+<td>+2.6%</td>
+<td>+3.1%</td>
+<td>+2.3%</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>+17.4%</td>
+<td>+13.7%</td>
+<td>+13.4%</td>
+<td>+14.9%</td>
+<td>+14.2%</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>+0.3%</td>
+<td>+0.3%</td>
+<td>+0.2%</td>
+<td>+0.5%</td>
+<td>+0.3%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: ours $/B</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>0.130</td>
+<td>1.232</td>
+<td>0.933</td>
+<td>2.428</td>
+<td>1.918</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>0.134</td>
+<td>1.262</td>
+<td>0.957</td>
+<td>2.504</td>
+<td>1.963</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>0.153</td>
+<td>1.401</td>
+<td>1.059</td>
+<td>2.790</td>
+<td>2.191</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>0.127</td>
+<td>1.209</td>
+<td>0.916</td>
+<td>2.378</td>
+<td>1.880</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: speed ours ÷ VR</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>0.98</td>
+<td>0.95</td>
+<td>1.34</td>
+<td>0.98</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>0.93</td>
+<td>0.95</td>
+<td>1.34</td>
+<td>0.98</td>
+<td>1.03</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>0.93</td>
+<td>0.95</td>
+<td>1.31</td>
+<td>0.98</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>0.98</td>
+<td>0.95</td>
+<td>1.34</td>
+<td>0.98</td>
+<td>1.04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fast: cost ours ÷ VR</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>1.037</td>
+<td>0.921</td>
+<td>0.951</td>
+<td>0.912</td>
+<td>0.934</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>1.088</td>
+<td>0.968</td>
+<td>0.956</td>
+<td>0.958</td>
+<td>0.935</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>1.233</td>
+<td>1.048</td>
+<td>1.077</td>
+<td>1.078</td>
+<td>1.050</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>1.038</td>
+<td>0.920</td>
+<td>0.952</td>
+<td>0.942</td>
+<td>0.962</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fast: cost vs C (the base)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+<td>+0.0%</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>+4.9%</td>
+<td>+5.1%</td>
+<td>+0.5%</td>
+<td>+5.0%</td>
+<td>+0.1%</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>+18.9%</td>
+<td>+13.8%</td>
+<td>+13.2%</td>
+<td>+18.1%</td>
+<td>+12.4%</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>+0.1%</td>
+<td>-0.1%</td>
+<td>+0.1%</td>
+<td>+3.2%</td>
+<td>+3.0%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fast: ours $/B</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>0.468</td>
+<td>4.603</td>
+<td>3.564</td>
+<td>8.653</td>
+<td>7.143</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>0.491</td>
+<td>4.836</td>
+<td>3.581</td>
+<td>9.088</td>
+<td>7.152</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>0.556</td>
+<td>5.237</td>
+<td>4.033</td>
+<td>10.222</td>
+<td>8.027</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>0.455</td>
+<td>4.485</td>
+<td>3.471</td>
+<td>8.608</td>
+<td>7.165</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fast: speed ours ÷ VR</strong></p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C: own silicon at cost (the base)</td>
+<td>1.07</td>
+<td>1.10</td>
+<td>1.15</td>
+<td>1.05</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>G: merchant scale-up switch chip only</td>
+<td>1.07</td>
+<td>1.10</td>
+<td>1.14</td>
+<td>1.05</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>D: merchant CPU, network card, DPU and switch</td>
+<td>1.07</td>
+<td>1.09</td>
+<td>1.14</td>
+<td>1.05</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>M: the earlier placeholder package prices</td>
+<td>1.07</td>
+<td>1.10</td>
+<td>1.15</td>
+<td>1.06</td>
+<td>1.04</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The cost-basis case stays the reference:</strong> our own switch, or a cost-plus deal.</li>
+<li><strong>The merchant switch is the risk case,</strong> at +3–4%.</li>
+<li><strong>Buying all the silicon (+15–19%)</strong> would leave us behind VR on every model.</li>
+<li>An own or partner switch pays for itself at est. ~700–1,400 pods.</li>
+</ul>
+<details class="history">
+<summary>What we got wrong first</summary>
+<p><strong>The +100% rule</strong> came from the early models and was never checked against a real rack. Replacing it with the
+BOM raised absolute cost per token by ~20% for both systems, and moved us slightly further behind VR on M1 and M5,
+because P1 carries proportionally more infrastructure. The prefill tray of 8 then seemed to close those gaps, at
+0.93–0.94 ÷ VR on every model. Those numbers came from the fleet model that divided the dense weights across the
+decode group. The design didn't change; the numbers did. The corrected ones are in <a href="../dc/matrix.html">4.5</a>.</p>
+</details>
+<details class="history">
+<summary>How this page changed</summary>
+<p>The sensitivity cases were re-run on each new base: after Software's fix to M5's state memory, then on the base
+with revised package prices, a spare per pod and the die's late additions. The earlier runs are kept in
+<code>system/results/</code>.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="infra.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 7.2 KV, networks, power, spares">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                7.2 KV, networks, power, spares
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="home.html" class="md-footer__link md-footer__link--next" aria-label="Next: 7.4 The H1 box">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                7.4 The H1 box
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

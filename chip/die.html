@@ -1,0 +1,2413 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/chip/die.html">
+      
+      
+        <link rel="prev" href="requirements.html">
+      
+      
+        <link rel="next" href="memory.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>6.2 The die - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#62-the-die-tiles-compute-noc-area-and-yield" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              6.2 The die
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/kv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/llm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/compare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="die.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-die-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The die at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The tile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-1-the-tensor-format-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision 1: the tensor format set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-2-the-vector-datapath-width" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision 2: the vector datapath width
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tile-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tile integration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-network-on-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The network on chip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#area" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Area
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#power-by-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power by mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#yield-repair-and-harvest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Yield, repair and harvest
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/bom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-die-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The die at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The tile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-1-the-tensor-format-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision 1: the tensor format set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-2-the-vector-datapath-width" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision 2: the vector datapath width
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tile-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tile integration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-network-on-chip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The network on chip
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#area" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Area
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#power-by-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Power by mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#yield-repair-and-harvest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Yield, repair and harvest
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="62-the-die-tiles-compute-noc-area-and-yield">6.2 The die: tiles, compute, NoC, area and yield<a class="headerlink" href="#62-the-die-tiles-compute-noc-area-and-yield" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p><strong>Question:</strong> how do 16 PF FP4 fit in ≤800 mm² on N3P, with enough SRAM, vector and on-chip bandwidth?</p>
+<p><strong>Answer:</strong> ~790 mm² <span class="tag-est">est.</span>, using a lean format set, one multiplier type at three
+rates, a 32-lane vector datapath and a mesh with a third plane only where memory traffic is dense. Yield is
+~87% <span class="tag-est">est.</span>, at ~$390 per good die.</p>
+<p><strong>Risk:</strong> all area is estimated until one tile is placed and routed. Tensor density is the largest unknown.</p>
+</div>
+<p><em>Sources: <code>chip/architecture-v1.md</code> (area, power), <code>chip/model/</code> and <code>chip/results/</code> (one script per study).
+This page is the one home for the die's figures; other pages link here.</em></p>
+<h2 id="the-die-at-a-glance">The die at a glance<a class="headerlink" href="#the-die-at-a-glance" title="Permanent link">&para;</a></h2>
+<p>Figures are <span class="tag-est">est.</span> except where tagged; compute is derived from the tile count and clock.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Area</td>
+<td><strong>~790 mm²</strong>: 766 laid out plus ~17–35 mm² reserved (32-wide warps and the compatible semantics ~7–14, design-for-test ~7–15, the trellis-format tables ~1–3, the softmax-pipe slots ~1.5–3); <strong>~0–15 mm² margin</strong> to the 800 mm² target</td>
+<td><a href="#area">area</a></td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>128 tiles × 32,768 FP4 MAC × 2 × 1.9 GHz = <strong>15.9 PF FP4</strong>; 8.0 PF FP8/FP6; 2.0 PF BF16</td>
+<td><a href="#decision-1-the-tensor-format-set">format set</a></td>
+</tr>
+<tr>
+<td>Vector</td>
+<td>~62 TF FP32 (32-lane datapath)</td>
+<td><a href="#decision-2-the-vector-datapath-width">vector width</a></td>
+</tr>
+<tr>
+<td>SRAM</td>
+<td><strong>224 MB</strong> usable: 128 × 1.25 MB in tiles + 64 MB L2</td>
+<td>requirement R12</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>4 × HBM4 (2048-bit), ~2.5 TB/s each, 10 TB/s per die <span class="tag-pub">pub</span>; 36 GB stacks in D2, 48 GB in P1 and H1</td>
+<td>requirement R9; zero</td>
+</tr>
+<tr>
+<td>Flex port</td>
+<td>32 × UCIe-A x64: die-to-die 8.2 TB/s/dir raw (D2), or 2 HBF cubes at 3.07 TB/s (H1)</td>
+<td><a href="memory.html">6.3</a></td>
+</tr>
+<tr>
+<td>Scale-up</td>
+<td>9 × x4 UALink 1.0 ports, 0.9 TB/s/dir, one per switch plane</td>
+<td><a href="scaleup.html">6.4</a></td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>1.9 GHz nominal</td>
+<td></td>
+</tr>
+<tr>
+<td>Power</td>
+<td>950 W cap; ~860 W at full FP4 prefill</td>
+<td><a href="#power-by-mode">power by mode</a></td>
+</tr>
+<tr>
+<td>Yield</td>
+<td>~87% full spec (81–92%), ~$390 per good die</td>
+<td><a href="#yield-repair-and-harvest">yield</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
+<p>How do 16 PF FP4 fit in ≤800 mm² on N3P, with enough SRAM, vector and on-chip bandwidth that decode runs at memory
+speed and prefill at compute speed? That needs ~20 TF/mm² across the whole die: Rubin-class density
+(~22 TF/mm² <span class="tag-est">est.</span>, from 17.5 PF on ~800 mm² <span class="tag-pub">pub</span>).</p>
+<h2 id="the-tile">The tile<a class="headerlink" href="#the-tile" title="Permanent link">&para;</a></h2>
+<!-- fig:tile -->
+<p><svg viewBox="0 0 900 325" role="img" aria-label="One tile: four quarters around a central router, DMA and softmax pipe, with the scratch SRAM in a cross" style="width:100%;max-width:900px;height:auto;font-family:var(--md-text-font-family,sans-serif);font-size:13px"><rect x="40.0" y="20.0" width="342.4" height="268.8" rx="6" fill="#888888" fill-opacity="0.05" stroke="#888888" stroke-width="1.5"/><rect x="44.0" y="24.0" width="130.2" height="93.4" rx="3" fill="#4f8ef7" fill-opacity="0.22" stroke="#4f8ef7" stroke-width="1.2"/><text x="109.1" y="39.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="currentColor" fill-opacity="1.0">tile quarter 0</text><text x="109.1" y="57.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">sub-core (16 warps,</text><text x="109.1" y="71.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">32-lane datapath)</text><text x="109.1" y="87.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">MMA 8,192 FP4/cycle</text><text x="109.1" y="102.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">64 KB accumulator</text><rect x="248.2" y="24.0" width="130.2" height="93.4" rx="3" fill="#4f8ef7" fill-opacity="0.22" stroke="#4f8ef7" stroke-width="1.2"/><text x="313.3" y="39.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="currentColor" fill-opacity="1.0">tile quarter 1</text><text x="313.3" y="57.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">sub-core (16 warps,</text><text x="313.3" y="71.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">32-lane datapath)</text><text x="313.3" y="87.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">MMA 8,192 FP4/cycle</text><text x="313.3" y="102.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">64 KB accumulator</text><rect x="44.0" y="191.4" width="130.2" height="93.4" rx="3" fill="#4f8ef7" fill-opacity="0.22" stroke="#4f8ef7" stroke-width="1.2"/><text x="109.1" y="206.4" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="currentColor" fill-opacity="1.0">tile quarter 2</text><text x="109.1" y="224.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">sub-core (16 warps,</text><text x="109.1" y="238.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">32-lane datapath)</text><text x="109.1" y="254.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">MMA 8,192 FP4/cycle</text><text x="109.1" y="269.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">64 KB accumulator</text><rect x="248.2" y="191.4" width="130.2" height="93.4" rx="3" fill="#4f8ef7" fill-opacity="0.22" stroke="#4f8ef7" stroke-width="1.2"/><text x="313.3" y="206.4" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="currentColor" fill-opacity="1.0">tile quarter 3</text><text x="313.3" y="224.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">sub-core (16 warps,</text><text x="313.3" y="238.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">32-lane datapath)</text><text x="313.3" y="254.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">MMA 8,192 FP4/cycle</text><text x="313.3" y="269.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">64 KB accumulator</text><rect x="44.0" y="121.4" width="334.4" height="66.0" rx="3" fill="#9b6fd6" fill-opacity="0.25" stroke="#9b6fd6" stroke-width="1.2"/><rect x="178.2" y="24.0" width="66.0" height="260.8" rx="3" fill="#9b6fd6" fill-opacity="0.25" stroke="#9b6fd6" stroke-width="1.2"/><text x="85.0" y="154.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">scratch</text><text x="337.4" y="154.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">scratch</text><rect x="161.2" y="124.4" width="100.0" height="60.0" rx="3" fill="#22a88f" fill-opacity="0.35" stroke="#22a88f" stroke-width="1.2"/><text x="211.2" y="138.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">router</text><text x="211.2" y="154.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">tile DMA</text><text x="211.2" y="170.4" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">softmax pipe</text><text x="211.2" y="310.8" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">one tile ≈ 2.1 × 1.7 mm (~3.5 mm² est.)</text><text x="422.4" y="34.0" text-anchor="start" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Tile quarters</text><text x="422.4" y="53.0" text-anchor="start" dominant-baseline="middle" font-size="11.5" font-weight="normal" fill="currentColor" fill-opacity="1.0">one sub-core + its MMA unit + its accumulator slice: warp-level MMA stays local</text><text x="422.4" y="75.0" text-anchor="start" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Scratch cross</text><text x="422.4" y="94.0" text-anchor="start" dominant-baseline="middle" font-size="11.5" font-weight="normal" fill="currentColor" fill-opacity="1.0">1 MB in 32 single-port banks under the NoC wire channels (SRAM uses the lower metals)</text><text x="422.4" y="116.0" text-anchor="start" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Centre</text><text x="422.4" y="135.0" text-anchor="start" dominant-baseline="middle" font-size="11.5" font-weight="normal" fill="currentColor" fill-opacity="1.0">NoC router (2 × 1024-bit planes + control), tile DMA (copy, gather, decompress, convert,</text><text x="422.4" y="157.0" text-anchor="start" dominant-baseline="middle" font-size="11.5" font-weight="normal" fill="currentColor" fill-opacity="1.0">add-on-landing) and the 128-lane softmax pipe, next to all four accumulator slices</text><text x="422.4" y="179.0" text-anchor="start" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Per tile, 1.9 GHz</text><text x="422.4" y="198.0" text-anchor="start" dominant-baseline="middle" font-size="11.5" font-weight="normal" fill="currentColor" fill-opacity="1.0">FP4 124 TF · FP8 62 TF · BF16 15.6 TF · ~0.49 TF FP32 vector · ~243 G exp/s</text><text x="422.4" y="220.0" text-anchor="start" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Power</text><text x="422.4" y="239.0" text-anchor="start" dominant-baseline="middle" font-size="11.5" font-weight="normal" fill="currentColor" fill-opacity="1.0">3 domains (tensor / vector + softmax / SRAM with retention); prefill ~4.1 W per tile</text></svg></p>
+<!-- /fig:tile -->
+
+<ul>
+<li><strong>Execution model</strong> (requirement R28): the shape of a Hopper/Blackwell SM on purpose. SIMT warps on the vector
+  sub-cores, async MMA into accumulator memory (like tcgen05/TMEM), async bulk copies that signal hardware barriers
+  (like TMA/mbarrier). Clusters of 2 × 2 tiles share scratch and multicast loads.</li>
+<li><strong>Fixed function only for stable parts</strong> (requirement R24): MMA, softmax pipe, DMA (copy, gather, decompress),
+  select filter, the a2a engine. Each is an instruction, a descriptor field or a library call, never a separately
+  programmed engine. Routing, attention variants, recurrences and quantization formats are kernels.</li>
+<li><strong>Triton-first profile</strong> (<span class="tag-dec">D22</span>): RISC-V scalar + a SIMT extension with an exec
+  mask + a matrix extension; the 1 MB scratch is split at run time between shared memory and a hardware L1; L2
+  slices are a hardware L2; HSA AQL-style queues. Cost ~28 mm² <span class="tag-est">est.</span></li>
+<li><strong>One compiler lineage.</strong> The first profile used 64-wide warps and forked Triton's AMD backend, while the async
+  parts followed Blackwell. Software's review showed that this mix matches no upstream backend. So the
+  performance path follows Triton's NVIDIA backend only, and the warps are 32 wide on the same 32-lane datapath,
+  16 warps per sub-core. A joint study with Software walked an FA4-style attention kernel and an MoE kernel through
+  the ISA and found no blocker (<span class="tag-dec">D30</span>). The tile follows NVIDIA's publicly documented Blackwell-generation
+  programming model, so that Triton's existing backend can be reused. With the compatible semantics the kernels need,
+  it costs ~7–14 mm² <span class="tag-est">est.</span>, at the same FP32 and MMA rates.</li>
+</ul>
+<h2 id="decision-1-the-tensor-format-set">Decision 1: the tensor format set<a class="headerlink" href="#decision-1-the-tensor-format-set" title="Permanent link">&para;</a></h2>
+<p>Tensor area, mid <span class="tag-est">est.</span> (model: <code>chip/model/tensor_area_v0.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Tensor area</th>
+<th>Fits?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPU-like set (FP16, TF32, INT8, FP64-style paths on top)</td>
+<td>~370–400 mm²</td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong>Lean: FP4, FP6, FP8 (E4M3, E5M2), BF16; FP32 accumulate only</strong></td>
+<td><strong>~245–265 mm²</strong> (range ~150–480)</td>
+<td>yes, against the 270 mm² plan</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>How we tested:</strong> two public synthesis anchors <span class="tag-pub">pub</span>, scaled to N3P at 1.9 GHz with
+  layout overhead.</li>
+<li><strong>One multiplier type, three rates:</strong> the cell is an FP8 lane (4 × 4-bit mantissa product); it splits into 2 FP4
+  products, runs FP6/FP8 at 1×, and 4 lanes form one BF16 product. That gives 15.9 / 8 / 2 PF from one array.</li>
+<li>Block scaling is applied once per adder tree (MX 32, NVFP4 16), then FP32 accumulation; DeepSeek-style 128-wide
+  FP32 scales at the accumulator.</li>
+<li><strong>Decision (zero):</strong> the lean set. FP16 converts to BF16; GGUF Q8_0 runs as BF16; FP32 stays on the vector units.</li>
+</ul>
+<h2 id="decision-2-the-vector-datapath-width">Decision 2: the vector datapath width<a class="headerlink" href="#decision-2-the-vector-datapath-width" title="Permanent link">&para;</a></h2>
+<p>Vector area, mid <span class="tag-est">est.</span> (model: <code>chip/model/tile_core_v0.py</code>, anchored on FPnew and
+SRAM densities <span class="tag-pub">pub</span>):</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Vector area</th>
+<th>FP32 per die</th>
+<th>Generic Triton FA, FP8 d=128</th>
+<th>Softmax-pipe path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64 lanes per sub-core</td>
+<td>~90 mm² (60–130) vs ~70 budget</td>
+<td>125 TF</td>
+<td>80% of MMA rate</td>
+<td>100%</td>
+</tr>
+<tr>
+<td><strong>32 lanes</strong></td>
+<td><strong>~70 mm² (45–100)</strong></td>
+<td><strong>62 TF</strong> (~0.8× B200 <span class="tag-pub">pub</span>)</td>
+<td>40%</td>
+<td><strong>100%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>How we tested:</strong> attention rate per head dimension, with the softmax on the lanes vs on the pipe.</li>
+<li><strong>Why 32 is enough:</strong> attention's softmax runs on the 128-lane softmax pipe (8× B200's special-function rate per
+  tile), so library attention kernels reach the full MMA rate either way. Generic Triton softmax still runs, at
+  20–80%.</li>
+<li><strong>Decision (zero):</strong> 32 lanes. It halves every per-lane vector op, not just FP32; that is stated, not hidden.</li>
+</ul>
+<h2 id="tile-integration">Tile integration<a class="headerlink" href="#tile-integration" title="Permanent link">&para;</a></h2>
+<p>Figures <span class="tag-est">est.</span> (model: <code>chip/model/tile_v0.py</code>):</p>
+<ul>
+<li><strong>Result:</strong> ~3.6 mm² per tile mid (2.3–6.2) against a ~3.7 mm² plan; the area table counts ~3.5 mm² per tile and
+  puts the L1 tags in the Triton-first line; the 12 × 11 array is ~26 × 19 mm and leaves ~6 mm on
+  both axes for the HBM, UCIe and SerDes edges.</li>
+<li><strong>Scratch:</strong> 32 single-port banks, XOR swizzle; ~1.2–1.4 KB/cycle effective against ≥1.1 needed.
+  <strong>Accumulator:</strong> one read and one write port, 2 KB/cycle each way. <strong>Power:</strong> 3 domains per tile; prefill
+  ~4 W per tile.</li>
+<li><strong>The one experiment that would close the three biggest area ranges</strong> (tensor ~150–480, NoC ~15–90, vector
+  ~45–100 mm²) is to place and route one tile at N3P-like settings. zero postponed it; until then the area is an
+  estimate.</li>
+</ul>
+<h2 id="the-network-on-chip">The network on chip<a class="headerlink" href="#the-network-on-chip" title="Permanent link">&para;</a></h2>
+<p>Figures <span class="tag-est">est.</span> (model: <code>chip/model/noc_v0.py</code>, traffic per mode: decode, prefill, H1):</p>
+<ul>
+<li><strong>Topology:</strong> 12 × 11 mesh, 2 data planes × 1024 bits (~240 GB/s per link per direction per plane at 1.9 GHz) +
+  a narrow control mesh; bisection ~5.8 TB/s/dir.</li>
+<li><strong>What the model showed:</strong> the middle of the die was fine (≤3.1 of 5.3–5.8 TB/s); <strong>the edges were not</strong>: each
+  HBM site injects ~2.1 TB/s through 6 column links (~75–80% loaded), and H1's flex port 3.07 TB/s through 8 rows
+  (~80%).</li>
+<li><strong>Decision (zero):</strong> a third plane only where memory traffic is dense ("taper"), edge fan-out to all 11 rows, and
+  <strong>row/column multicast</strong> in the routers. Every serving mode stays ≤~60–65% loaded; prefill operand traffic drops
+  from ~32 to ~2.8 TB/s. Cost ~8 mm²; a third plane everywhere would have cost ~20 mm².</li>
+<li>H1's decode clock needed one more fix on the flex edge, and H1's active tiles sit in the left half; that review
+  finding is told in <a href="review.html">6.6</a>.</li>
+</ul>
+<h2 id="area">Area<a class="headerlink" href="#area" title="Permanent link">&para;</a></h2>
+<p>All figures <span class="tag-est">est.</span>, grouped from the architecture's area table:</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>mm²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>132 tiles × ~3.5 mm² (tensor ~270, vector + register file ~70, SRAM ~50, routers ~40, DMA ~20, softmax ~12)</td>
+<td>~462</td>
+</tr>
+<tr>
+<td>Memory: 4 HBM4 sites, 64 MB of L2 slices and their DMA, TLBs</td>
+<td>~87</td>
+</tr>
+<tr>
+<td>Edges: flex port and HBF prefetch, SerDes and the a2a engine, PCIe and host DMA</td>
+<td>~77</td>
+</tr>
+<tr>
+<td>Control, security and inline crypto: management, command processor, power controller, root of trust</td>
+<td>~25</td>
+</tr>
+<tr>
+<td>Triton-first profile (L1 and L2 tags, coalescers), NoC taper and fan-out, review fixes</td>
+<td>~40</td>
+</tr>
+<tr>
+<td>Power gating, decap, clocks, test, white space</td>
+<td>~75</td>
+</tr>
+<tr>
+<td><strong>As laid out</strong></td>
+<td><strong>~766</strong></td>
+</tr>
+<tr>
+<td>Reserved: 32-wide warps and the compatible semantics, design-for-test, trellis-format tables, softmax-pipe slots</td>
+<td>~17–35 → <strong>~790</strong>, ~0–15 mm² margin to 800</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design-for-test (DFT).</strong> Scan chains with compression, an IJTAG test network, built-in self-test with repair for
+every SRAM, loopback self-test on every PHY lane at wafer sort, and a boot-time self-test that retires a failing tile
+into the spares. The PHY self-test sits in the PHY areas and the in-field self-test in the RAS logic. The rest is a
+reserve of ~7–15 mm² <span class="tag-est">est.</span>: scan flops add ~2–4% to ~400 mm² of logic, plus the
+compression and self-test controllers, less the ~3–5 mm² assumed in the "test" of the 75 mm² line. With it the
+margin to 800 mm² is ~0–15 mm²; the one-tile place and route, with scan inserted, sets the real figure.</p>
+<div class="admonition warning">
+<p class="admonition-title">The density risk</p>
+<p>At 0.8× NVIDIA's tensor density, tensor area becomes ~340 mm² and the die grows to ~835 mm² as laid out, ~850–870 mm² with
+the reserves (at the ~858 mm² reticle <span class="tag-pub">pub</span>, beyond the 800 target), or it gives up SRAM or vector area,
+or it runs at ~13–14 PF. The system models carry a 13–14 PF sensitivity. Bottom-up estimates suggest ~20–30 mm²
+of slack in the a2a, DMA and flex lines; it is held until the one-tile place and route.</p>
+</div>
+<h2 id="power-by-mode">Power by mode<a class="headerlink" href="#power-by-mode" title="Permanent link">&para;</a></h2>
+<p>All figures <span class="tag-est">est.</span>, from the architecture's power table; H1 decode from <code>chip/results/home_v3.md</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Die</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1 prefill, full FP4 (1.9 GHz, ~0.80 V)</td>
+<td>~860 W (cap 950)</td>
+<td>~890 W</td>
+</tr>
+<tr>
+<td>D2 decode (bandwidth- and a2a-bound)</td>
+<td>~500–600 W per die</td>
+<td>~1.3–1.5 kW (incl. ~10–30 W for the die-to-die link, <span class="tag-dec">D24</span>)</td>
+</tr>
+<tr>
+<td>H1 decode, batch 1 (32–48 tiles at ~0.6 V)</td>
+<td>~65–95 W</td>
+<td>~240–280 W (HBF read energy assumed; not public)</td>
+</tr>
+<tr>
+<td>H1 prefill/video, 400 W default on air</td>
+<td>~310 W</td>
+<td>400 W</td>
+</tr>
+<tr>
+<td>H1 idle I1</td>
+<td>2–6 W</td>
+<td>≤10 W</td>
+</tr>
+</tbody>
+</table>
+<p>Cross-check: 950 W ÷ 16 PF ≈ 59 fJ per FP4 FLOP all in; the review re-derived ~54 fJ/FLOP, about B300 scaled to N3.</p>
+<h2 id="yield-repair-and-harvest">Yield, repair and harvest<a class="headerlink" href="#yield-repair-and-harvest" title="Permanent link">&para;</a></h2>
+<p>Figures <span class="tag-est">est.</span> (model: <code>chip/model/yield_v0.py</code>, a clustered-defect model at
+D0 = 0.05 / 0.08 / 0.12 per cm², with each block's fatal area and its repair; wafer price ~$22K
+<span class="tag-est">est.</span>):</p>
+<ul>
+<li><strong>Result:</strong> <strong>~87% full-spec yield (81–92%)</strong>, ~56 good of ~65 gross dies per wafer, <strong>~$390 per good die</strong>.
+  Without any repair: ~59%. 2 spare tiles would yield the same as 4; losses now come from the logic outside the
+  tiles (~6%), the shared mesh (~2%) and harvestable edge blocks (~6%).</li>
+<li><strong>Decisions (zero):</strong> keep 4 spares, anywhere on the die; the mesh outlives its tile, so a gated tile still
+  forwards traffic; repair where it's cheap; loopback self-test on every PHY lane at wafer sort.</li>
+<li><strong>Bins by HBM site count.</strong> A P1 bonds one HBM stack, so it needs one good site, not four. At mid D0: D2 bin
+  ~87%, P1 ~90%, H1 ~91%, sellable in any bin ~92%. Those dies ship as full P1, not as a harvest part. The review
+  caught this (<a href="review.html">6.6</a>).</li>
+</ul>
+<details class="history">
+<summary>What we got wrong first</summary>
+<p><strong>Yield bins.</strong> The first yield model made every die need four good HBM sites. A P1 needs one, so the P1 bin
+rose from ~87% to ~90%.</p>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="requirements.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 6.1 From requirements to architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                6.1 From requirements to architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="memory.html" class="md-footer__link md-footer__link--next" aria-label="Next: 6.3 Memory sites, flex port, H1 flash path">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                6.3 Memory sites, flex port, H1 flash path
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

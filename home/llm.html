@@ -1,0 +1,2996 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/home/llm.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="diffusion.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>LLMs on H1 - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#llms-on-h1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              LLMs on H1
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/kv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="llm.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reference-set-d16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reference set D16
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we tested
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result-baseline-hbf-2-grade-2-48-gb-hbm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result (baseline: HBF 2 × grade 2, 48 GB HBM)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-taught-us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it taught us
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flash-latency-and-the-die-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flash latency and the die features
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/die.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/bom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data study
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reference-set-d16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reference set D16
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we tested
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result-baseline-hbf-2-grade-2-48-gb-hbm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result (baseline: HBF 2 × grade 2, 48 GB HBM)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-taught-us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it taught us
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flash-latency-and-the-die-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flash latency and the die features
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="llms-on-h1">LLMs on H1<a class="headerlink" href="#llms-on-h1" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p><strong>Question:</strong> which open LLMs can one H1 serve at home, and how fast? <strong>Answer:</strong> every 2026 open model up to ~1.6T
+fits. Batch-1 decode ceilings are 132–503 tok/s at 64K context, set by the HBF grade (today's runtimes reach 27–60% of a ceiling). A cold 64K prompt takes 0.3–1.5 s on
+air. <strong>Decisions:</strong> the home reference set (D16), Amazon Ergo instead of Kimi K3.1, DeepSeek V4-Pro at ~3-bit
+experts, 48 GB HBM (D19).</p>
+</div>
+<p>Sources: <code>chip/model/home_v3.py</code> → <code>chip/results/home_v3.md</code>; research in <code>research/home-llm.md</code>. All numbers est.
+unless tagged pub. Power caps and states: <a href="index.html#power">H1 concept</a>.</p>
+<h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
+<p>The home regime is batch 1–4, long agent contexts and frequent fresh prompts: the opposite of the data center's
+large batches. What limits H1 there?</p>
+<h2 id="data-study">Data study<a class="headerlink" href="#data-study" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Fit in 1 TB.</strong> Every 2026 open model up to ~1.65T fits at FP4. DeepSeek V4-Pro (0.93 TB) fills it alone. The
+  2.4–2.8T flagships fit only at ≤2.5–3.1 bits per weight (bpw).</li>
+<li><strong>Home quantization in practice</strong> <span class="tag-pub">pub</span>: GGUF K/IQ quants (2–5 bpw), MLX 4-bit, and native
+  MXFP4/NVFP4. On Kimi K3 at 2.48 bpw, top-1 agreement with the full model is 90%; at 2.05 bpw, 84%. As a rule of thumb,
+  ≥3.5 bpw is near-lossless, ~3 bpw costs a little, ≤2 bpw a lot.</li>
+<li><strong>Today's boxes</strong> <span class="tag-pub">pub</span>: big-MoE decode at 15–50 tok/s; a cold 128K prompt takes ~4 min
+  on an M5 Ultra.</li>
+</ul>
+<h2 id="reference-set-d16">Reference set <span class="tag-dec">D16</span><a class="headerlink" href="#reference-set-d16" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Model</th>
+<th>Total / active</th>
+<th>Size in HBF</th>
+<th>Why it's in the set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1</td>
+<td>DeepSeek V4.1-Flash</td>
+<td>0.55T (+0.2T Engram) / 16B</td>
+<td>0.51 TB</td>
+<td>fast tier; tiny KV</td>
+</tr>
+<tr>
+<td>HL2</td>
+<td>GLM-5.3</td>
+<td>0.74T / 40B</td>
+<td>0.42 TB</td>
+<td>KV-heavy (53 KiB/token)</td>
+</tr>
+<tr>
+<td>HL3</td>
+<td>Mistral Large 4</td>
+<td>1.05T / 50B</td>
+<td>0.59 TB</td>
+<td>coarse experts (128, top-4)</td>
+</tr>
+<tr>
+<td>HL4 / HL4b</td>
+<td>DeepSeek V4-Pro, FP4 / ~3-bit experts</td>
+<td>1.65T / 49B</td>
+<td>0.90 / 0.60 TB</td>
+<td>the "1.5T class"</td>
+</tr>
+<tr>
+<td>HL5</td>
+<td>Amazon Ergo</td>
+<td>1.1T / 55B</td>
+<td>0.62 TB</td>
+<td>sliding window + 16 dense global layers</td>
+</tr>
+</tbody>
+</table>
+<p>(HL1 is 0.31 TB in the <a href="../workloads.html">data-center workloads</a>; here its 0.2 TB of Engram tables also sit in flash.)</p>
+<p><strong>Two changes by zero:</strong></p>
+<ul>
+<li>HL5 started as Kimi K3.1 at ~2.5 bpw. That costs a lot of quality (about 1 token in 6 differs from the full model)
+  and gains only +10% on H1, because Kimi's 31 GB of always-on weights set the pace. zero chose Amazon Ergo instead.</li>
+<li>For V4-Pro, zero estimated that ~3 bpw is needed in practice (HL4b: 0.60 TB, +45% decode). The risk: its experts
+  were trained at FP4, so 3 bpw cuts below the native format.</li>
+</ul>
+<h2 id="how-we-tested">How we tested<a class="headerlink" href="#how-we-tested" title="Permanent link">&para;</a></h2>
+<p>A first-order step model: each decode step takes the longest of its flash reads, HBM reads and compute, plus a fixed
+launch cost per layer and the stalls from mispredicted experts. Routing is assumed independent, which is conservative.
+Details: <a href="../method.html">3. Method</a>.</p>
+<h2 id="result-baseline-hbf-2-grade-2-48-gb-hbm">Result (baseline: HBF 2 × grade 2, 48 GB HBM)<a class="headerlink" href="#result-baseline-hbf-2-grade-2-48-gb-hbm" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Decode tok/s, 1 user @64K</th>
+<th>Per user, 4 agents</th>
+<th>Cold 64K prompt, 400 W / 600 W</th>
+<th>Grade 1 / grade 3 (1 user)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1 V4.1-Flash</td>
+<td>503</td>
+<td>145</td>
+<td>0.3 / 0.3 s</td>
+<td>145 / 793</td>
+</tr>
+<tr>
+<td>HL2 GLM-5.3</td>
+<td>168</td>
+<td>46</td>
+<td>1.4 / 1.1 s</td>
+<td>44 / 264</td>
+</tr>
+<tr>
+<td>HL3 Mistral L4</td>
+<td>140</td>
+<td>37</td>
+<td>1.5 / 1.2 s</td>
+<td>36 / 224</td>
+</tr>
+<tr>
+<td>HL4 V4-Pro, MXFP4 experts</td>
+<td>169</td>
+<td>48</td>
+<td>1.0 / 0.9 s</td>
+<td>47 / 276</td>
+</tr>
+<tr>
+<td>HL4b V4-Pro, ~3.0-bit experts</td>
+<td>249</td>
+<td>71</td>
+<td>1.0 / 0.9 s</td>
+<td>71 / 351</td>
+</tr>
+<tr>
+<td>HL5 Ergo</td>
+<td>132</td>
+<td>35</td>
+<td>1.4 / 1.2 s</td>
+<td>34 / 205</td>
+</tr>
+</tbody>
+</table>
+<p>Decode is bandwidth-bound at ~240–280 W package, the same at both caps. The ~1T models (HL3, HL5) run at 132–140
+tok/s, against the 10 tok/s bar.</p>
+<p><strong>Weight formats</strong> (HL4, 1 user @64K):</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Bits per expert weight</th>
+<th>Experts in HBF</th>
+<th>Decode tok/s</th>
+<th>Cold 64K, 400 W / 600 W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MXFP4 (native)</td>
+<td>4.5</td>
+<td>885 GB</td>
+<td>169</td>
+<td>1.0 / 0.9 s</td>
+</tr>
+<tr>
+<td>The trellis format, FP4-exact table</td>
+<td>3.1</td>
+<td>610 GB</td>
+<td>241</td>
+<td>1.0 / 0.9 s</td>
+</tr>
+<tr>
+<td>GGUF Q4_K, as downloaded</td>
+<td>~4.6</td>
+<td>905 GB</td>
+<td>165</td>
+<td>7.5 / 6.3 s</td>
+</tr>
+<tr>
+<td>GGUF Q4_K, converted to the trellis format at install</td>
+<td>3.1</td>
+<td>610 GB</td>
+<td>241</td>
+<td>1.0 / 0.9 s</td>
+</tr>
+</tbody>
+</table>
+<p>Whether the trellis format with an FP4-exact table holds accuracy is untested; if not, it expands to FP8 and a cold
+64K prompt takes 2.0 / 1.7 s. (HL4b's 249 tok/s is a generic ~3.0-bit estimate; the 3.1-bit trellis format gives 241.)</p>
+<details class="note">
+<summary>Full table: chip/results/home_v3.md</summary>
+<p>The H1 model (<code>model/home_v2.py</code>) on the current design: the table-driven trellis decoder (FP4-exact tables), the Gen5 x8 x86 host, and System's box BOM and power states.</p>
+<p>Box BOM (System): $4,285–6,535. Die area ~790 mm² est. (D36): 766 mm² laid out plus reserves for 32-wide warps and the compatible semantics (+7–14 mm²), design-for-test (+7–15), the trellis tables (+1–3) and the softmax-pipe slots (+1.5–3); est. +3–4% die cost, inside the BOM range.</p>
+<p><strong>HL1 DS-V4.1-Flash (FP4 (+0.2 TB Engram tables in HBF)), HBF 2 x grade 2 (3.07 TB/s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>HS1 chat</th>
+<th>HS2 agent x1</th>
+<th>HS2 agent x4</th>
+<th>HS3 long-doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT at 400 W (air)</td>
+<td>0.11 s</td>
+<td>0.11 s</td>
+<td>0.11 s</td>
+<td>0.17 s</td>
+</tr>
+<tr>
+<td>TTFT at 600 W (AIO)</td>
+<td>0.11 s</td>
+<td>0.11 s</td>
+<td>0.11 s</td>
+<td>0.14 s</td>
+</tr>
+<tr>
+<td>Prefill tok/s (400 W)</td>
+<td>9.0K</td>
+<td>36.1K</td>
+<td>36.1K</td>
+<td>188.0K</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s per user</strong></td>
+<td>503</td>
+<td>503</td>
+<td>145</td>
+<td>503</td>
+</tr>
+<tr>
+<td>Decode tok/s, all sequences</td>
+<td>503</td>
+<td>503</td>
+<td>579</td>
+<td>503</td>
+</tr>
+<tr>
+<td>Best spec (verified/accepted)</td>
+<td>2/1.8</td>
+<td>2/1.8</td>
+<td>1/1.0</td>
+<td>2/1.8</td>
+</tr>
+<tr>
+<td>Package power: prefill (400 W cap) / decode (est.)</td>
+<td>218 / 241 W</td>
+<td>249 / 241 W</td>
+<td>249 / 221 W</td>
+<td>363 / 241 W</td>
+</tr>
+<tr>
+<td>Share of always-on weights in HBM · KV + state in HBM</td>
+<td>100% · 0.0 GB</td>
+<td>100% · 0.1 GB</td>
+<td>100% · 0.2 GB</td>
+<td>100% · 0.0 GB</td>
+</tr>
+<tr>
+<td>Decode time lost to prefetch misses</td>
+<td>5%</td>
+<td>5%</td>
+<td>4%</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>Decode per user at HBF grade 1 / grade 3</td>
+<td>145 / 793</td>
+<td>145 / 793</td>
+<td>37 / 240</td>
+<td>145 / 793</td>
+</tr>
+</tbody>
+</table>
+<p>Cold 64K prompt (agent start): TTFT 0.3 s at 400 W, 0.3 s at 600 W (grade 2, 64K chunks; 0.4 s at grade 1, 400 W).</p>
+<p><strong>HL2 GLM-5.3 (FP4), HBF 2 x grade 2 (3.07 TB/s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>HS1 chat</th>
+<th>HS2 agent x1</th>
+<th>HS2 agent x4</th>
+<th>HS3 long-doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT at 400 W (air)</td>
+<td>0.15 s</td>
+<td>0.15 s</td>
+<td>0.15 s</td>
+<td>0.66 s</td>
+</tr>
+<tr>
+<td>TTFT at 600 W (AIO)</td>
+<td>0.15 s</td>
+<td>0.15 s</td>
+<td>0.15 s</td>
+<td>0.55 s</td>
+</tr>
+<tr>
+<td>Prefill tok/s (400 W)</td>
+<td>6.7K</td>
+<td>27.0K</td>
+<td>27.0K</td>
+<td>48.8K</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s per user</strong></td>
+<td>168</td>
+<td>168</td>
+<td>46</td>
+<td>168</td>
+</tr>
+<tr>
+<td>Decode tok/s, all sequences</td>
+<td>168</td>
+<td>168</td>
+<td>182</td>
+<td>168</td>
+</tr>
+<tr>
+<td>Best spec (verified/accepted)</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+</tr>
+<tr>
+<td>Package power: prefill (400 W cap) / decode (est.)</td>
+<td>236 / 244 W</td>
+<td>334 / 245 W</td>
+<td>334 / 212 W</td>
+<td>301 / 245 W</td>
+</tr>
+<tr>
+<td>Share of always-on weights in HBM · KV + state in HBM</td>
+<td>100% · 0.2 GB</td>
+<td>100% · 3.5 GB</td>
+<td>100% · 13.9 GB</td>
+<td>100% · 1.8 GB</td>
+</tr>
+<tr>
+<td>Decode time lost to prefetch misses</td>
+<td>4%</td>
+<td>4%</td>
+<td>2%</td>
+<td>4%</td>
+</tr>
+<tr>
+<td>Decode per user at HBF grade 1 / grade 3</td>
+<td>44 / 264</td>
+<td>44 / 262</td>
+<td>12 / 76</td>
+<td>44 / 263</td>
+</tr>
+</tbody>
+</table>
+<p>Cold 64K prompt (agent start): TTFT 1.4 s at 400 W, 1.1 s at 600 W (grade 2, 64K chunks; 1.4 s at grade 1, 400 W).</p>
+<p><strong>HL3 Mistral-L4 (FP4), HBF 2 x grade 2 (3.07 TB/s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>HS1 chat</th>
+<th>HS2 agent x1</th>
+<th>HS2 agent x4</th>
+<th>HS3 long-doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT at 400 W (air)</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.72 s</td>
+</tr>
+<tr>
+<td>TTFT at 600 W (AIO)</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.61 s</td>
+</tr>
+<tr>
+<td>Prefill tok/s (400 W)</td>
+<td>4.8K</td>
+<td>19.1K</td>
+<td>19.1K</td>
+<td>44.6K</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s per user</strong></td>
+<td>140</td>
+<td>140</td>
+<td>37</td>
+<td>140</td>
+</tr>
+<tr>
+<td>Decode tok/s, all sequences</td>
+<td>140</td>
+<td>140</td>
+<td>149</td>
+<td>140</td>
+</tr>
+<tr>
+<td>Best spec (verified/accepted)</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+</tr>
+<tr>
+<td>Package power: prefill (400 W cap) / decode (est.)</td>
+<td>230 / 249 W</td>
+<td>304 / 251 W</td>
+<td>304 / 215 W</td>
+<td>310 / 250 W</td>
+</tr>
+<tr>
+<td>Share of always-on weights in HBM · KV + state in HBM</td>
+<td>100% · 0.2 GB</td>
+<td>100% · 2.7 GB</td>
+<td>100% · 10.7 GB</td>
+<td>100% · 1.4 GB</td>
+</tr>
+<tr>
+<td>Decode time lost to prefetch misses</td>
+<td>2%</td>
+<td>2%</td>
+<td>1%</td>
+<td>2%</td>
+</tr>
+<tr>
+<td>Decode per user at HBF grade 1 / grade 3</td>
+<td>36 / 224</td>
+<td>36 / 221</td>
+<td>9 / 63</td>
+<td>36 / 222</td>
+</tr>
+</tbody>
+</table>
+<p>Cold 64K prompt (agent start): TTFT 1.5 s at 400 W, 1.2 s at 600 W (grade 2, 64K chunks; 1.5 s at grade 1, 400 W).</p>
+<p><strong>HL4 DS-V4-Pro (FP4 experts, A at FP4), HBF 2 x grade 2 (3.07 TB/s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>HS1 chat</th>
+<th>HS2 agent x1</th>
+<th>HS2 agent x4</th>
+<th>HS3 long-doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT at 400 W (air)</td>
+<td>0.32 s</td>
+<td>0.32 s</td>
+<td>0.32 s</td>
+<td>0.52 s</td>
+</tr>
+<tr>
+<td>TTFT at 600 W (AIO)</td>
+<td>0.32 s</td>
+<td>0.32 s</td>
+<td>0.32 s</td>
+<td>0.43 s</td>
+</tr>
+<tr>
+<td>Prefill tok/s (400 W)</td>
+<td>3.1K</td>
+<td>12.5K</td>
+<td>12.5K</td>
+<td>62.1K</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s per user</strong></td>
+<td>169</td>
+<td>169</td>
+<td>48</td>
+<td>169</td>
+</tr>
+<tr>
+<td>Decode tok/s, all sequences</td>
+<td>169</td>
+<td>169</td>
+<td>192</td>
+<td>169</td>
+</tr>
+<tr>
+<td>Best spec (verified/accepted)</td>
+<td>2/1.8</td>
+<td>2/1.8</td>
+<td>1/1.0</td>
+<td>2/1.8</td>
+</tr>
+<tr>
+<td>Package power: prefill (400 W cap) / decode (est.)</td>
+<td>219 / 246 W</td>
+<td>251 / 246 W</td>
+<td>251 / 224 W</td>
+<td>359 / 246 W</td>
+</tr>
+<tr>
+<td>Share of always-on weights in HBM · KV + state in HBM</td>
+<td>100% · 0.0 GB</td>
+<td>100% · 0.3 GB</td>
+<td>100% · 1.4 GB</td>
+<td>100% · 0.2 GB</td>
+</tr>
+<tr>
+<td>Decode time lost to prefetch misses</td>
+<td>2%</td>
+<td>2%</td>
+<td>2%</td>
+<td>2%</td>
+</tr>
+<tr>
+<td>Decode per user at HBF grade 1 / grade 3</td>
+<td>47 / 276</td>
+<td>47 / 276</td>
+<td>12 / 81</td>
+<td>47 / 276</td>
+</tr>
+</tbody>
+</table>
+<p>Cold 64K prompt (agent start): TTFT 1.0 s at 400 W, 0.9 s at 600 W (grade 2, 64K chunks; 1.3 s at grade 1, 400 W).</p>
+<p><strong>HL4b DS-V4-Pro @3b (routed experts ~3 bpw, rest 4.5 bpw), HBF 2 x grade 2 (3.07 TB/s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>HS1 chat</th>
+<th>HS2 agent x1</th>
+<th>HS2 agent x4</th>
+<th>HS3 long-doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT at 400 W (air)</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.52 s</td>
+</tr>
+<tr>
+<td>TTFT at 600 W (AIO)</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.21 s</td>
+<td>0.43 s</td>
+</tr>
+<tr>
+<td>Prefill tok/s (400 W)</td>
+<td>4.7K</td>
+<td>18.7K</td>
+<td>18.7K</td>
+<td>62.1K</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s per user</strong></td>
+<td>249</td>
+<td>249</td>
+<td>71</td>
+<td>249</td>
+</tr>
+<tr>
+<td>Decode tok/s, all sequences</td>
+<td>249</td>
+<td>249</td>
+<td>285</td>
+<td>249</td>
+</tr>
+<tr>
+<td>Best spec (verified/accepted)</td>
+<td>2/1.8</td>
+<td>2/1.8</td>
+<td>1/1.0</td>
+<td>2/1.8</td>
+</tr>
+<tr>
+<td>Package power: prefill (400 W cap) / decode (est.)</td>
+<td>224 / 279 W</td>
+<td>272 / 280 W</td>
+<td>272 / 247 W</td>
+<td>328 / 280 W</td>
+</tr>
+<tr>
+<td>Share of always-on weights in HBM · KV + state in HBM</td>
+<td>100% · 0.0 GB</td>
+<td>100% · 0.3 GB</td>
+<td>100% · 1.4 GB</td>
+<td>100% · 0.2 GB</td>
+</tr>
+<tr>
+<td>Decode time lost to prefetch misses</td>
+<td>3%</td>
+<td>3%</td>
+<td>2%</td>
+<td>3%</td>
+</tr>
+<tr>
+<td>Decode per user at HBF grade 1 / grade 3</td>
+<td>71 / 351</td>
+<td>71 / 351</td>
+<td>18 / 119</td>
+<td>71 / 351</td>
+</tr>
+</tbody>
+</table>
+<p>Cold 64K prompt (agent start): TTFT 1.0 s at 400 W, 0.9 s at 600 W (grade 2, 64K chunks; 1.0 s at grade 1, 400 W).</p>
+<p><strong>HL5 Amazon-Ergo (FP4 (released MXFP4 experts + BF16 rest)), HBF 2 x grade 2 (3.07 TB/s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>HS1 chat</th>
+<th>HS2 agent x1</th>
+<th>HS2 agent x4</th>
+<th>HS3 long-doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT at 400 W (air)</td>
+<td>0.22 s</td>
+<td>0.22 s</td>
+<td>0.22 s</td>
+<td>0.62 s</td>
+</tr>
+<tr>
+<td>TTFT at 600 W (AIO)</td>
+<td>0.22 s</td>
+<td>0.22 s</td>
+<td>0.22 s</td>
+<td>0.53 s</td>
+</tr>
+<tr>
+<td>Prefill tok/s (400 W)</td>
+<td>4.5K</td>
+<td>18.2K</td>
+<td>18.2K</td>
+<td>51.4K</td>
+</tr>
+<tr>
+<td><strong>Decode tok/s per user</strong></td>
+<td>132</td>
+<td>132</td>
+<td>35</td>
+<td>132</td>
+</tr>
+<tr>
+<td>Decode tok/s, all sequences</td>
+<td>132</td>
+<td>132</td>
+<td>141</td>
+<td>132</td>
+</tr>
+<tr>
+<td>Best spec (verified/accepted)</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+<td>1/1.0</td>
+</tr>
+<tr>
+<td>Package power: prefill (400 W cap) / decode (est.)</td>
+<td>224 / 256 W</td>
+<td>313 / 266 W</td>
+<td>313 / 227 W</td>
+<td>319 / 261 W</td>
+</tr>
+<tr>
+<td>Share of always-on weights in HBM · KV + state in HBM</td>
+<td>100% · 0.2 GB</td>
+<td>100% · 2.2 GB</td>
+<td>100% · 8.6 GB</td>
+<td>100% · 1.1 GB</td>
+</tr>
+<tr>
+<td>Decode time lost to prefetch misses</td>
+<td>2%</td>
+<td>2%</td>
+<td>1%</td>
+<td>2%</td>
+</tr>
+<tr>
+<td>Decode per user at HBF grade 1 / grade 3</td>
+<td>34 / 205</td>
+<td>34 / 205</td>
+<td>9 / 60</td>
+<td>34 / 205</td>
+</tr>
+</tbody>
+</table>
+<p>Cold 64K prompt (agent start): TTFT 1.4 s at 400 W, 1.2 s at 600 W (grade 2, 64K chunks; 1.4 s at grade 1, 400 W).</p>
+<p><strong>Weight formats on H1 (HL4 DS-V4-Pro, 1 user @64K, grade 2)</strong></p>
+<p>Expert bits set the flash bytes (decode); the decoder's output precision sets the prefill GEMM rate (FP4 15.9 PF, FP8 8 PF, BF16 2 PF, all at the 400/600 W clock). A trellis table can be FP4-exact.</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Experts in HBF</th>
+<th>Decode tok/s</th>
+<th>Cold 64K TTFT, 400 W / 600 W</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MXFP4 (4.5 b)</td>
+<td>885 GB</td>
+<td>169</td>
+<td>1.0 / 0.9 s</td>
+<td>baseline</td>
+</tr>
+<tr>
+<td>fixed-table 3.4 b (FP4 out)</td>
+<td>669 GB</td>
+<td>221</td>
+<td>1.0 / 0.9 s</td>
+<td>—</td>
+</tr>
+<tr>
+<td>trellis 3.1 b, FP8 table</td>
+<td>610 GB</td>
+<td>241</td>
+<td>2.0 / 1.7 s</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>trellis 3.1 b, FP4-exact table</strong></td>
+<td>610 GB</td>
+<td>241</td>
+<td>1.0 / 0.9 s</td>
+<td>accuracy open</td>
+</tr>
+<tr>
+<td>fixed-table 2.3 b (FP4 out)</td>
+<td>452 GB</td>
+<td>292</td>
+<td>1.0 / 0.9 s</td>
+<td>—</td>
+</tr>
+<tr>
+<td>trellis 2.1 b, FP8 table</td>
+<td>413 GB</td>
+<td>305</td>
+<td>2.0 / 1.7 s</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>trellis 2.1 b, FP4-exact table</strong></td>
+<td>413 GB</td>
+<td>305</td>
+<td>1.0 / 0.9 s</td>
+<td>accuracy open</td>
+</tr>
+<tr>
+<td>GGUF Q4_K (~4.6 b), BF16 out</td>
+<td>905 GB</td>
+<td>165</td>
+<td>7.5 / 6.3 s</td>
+<td>as shipped</td>
+</tr>
+<tr>
+<td>GGUF Q4_K converted to trellis 3.1 b FP4-exact at install</td>
+<td>610 GB</td>
+<td>241</td>
+<td>1.0 / 0.9 s</td>
+<td>conversion target</td>
+</tr>
+</tbody>
+</table>
+<p>With an FP4-exact table, a 2-bit trellis model keeps the trellis decode speed and the fixed-table prefill speed. If Software's accuracy runs show FP4-exact tables hold, trellis covers both and the fixed-table format can be dropped; if not, the FP8 rows apply.</p>
+<p><strong>Host path: PCIe Gen5 x8 to an x86 mobile H-class host</strong></p>
+<p>Usable ~28 GB/s per direction (Gen5 x4 would give ~14 GB/s).</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>KV + state at 64K</th>
+<th>Restore from host DRAM (wake from standby), Gen5 x8 / x4</th>
+<th>Park to host</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HL1 DS-V4.1-Flash</td>
+<td>0.06 GB</td>
+<td>2 ms / 4 ms</td>
+<td>2 ms</td>
+</tr>
+<tr>
+<td>HL2 GLM-5.3</td>
+<td>3.45 GB</td>
+<td>123 ms / 245 ms</td>
+<td>123 ms</td>
+</tr>
+<tr>
+<td>HL3 Mistral-L4</td>
+<td>2.66 GB</td>
+<td>95 ms / 189 ms</td>
+<td>95 ms</td>
+</tr>
+<tr>
+<td>HL4 DS-V4-Pro</td>
+<td>0.34 GB</td>
+<td>12 ms / 24 ms</td>
+<td>12 ms</td>
+</tr>
+<tr>
+<td>HL5 Amazon-Ergo</td>
+<td>2.15 GB</td>
+<td>76 ms / 152 ms</td>
+<td>76 ms</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Bulk 10 GB KV restore:</strong> 0.36 s (x4: 0.71 s).</li>
+<li><strong>Model install, 1 TiB into the HBF:</strong> 0.7–3.7 min. The link (~28 GB/s) is not the limit: the flash write rate in the load mode (5–40 GB/s, not public) sets it (~2–4 min over Gen4 x4 or USB4).</li>
+<li>Decode and prefill don't use the host link (weights in HBF/HBM, KV in HBM), so they don't depend on it.</li>
+</ul>
+<p><strong>2-4-box mesh at 106G (2-3T models; batch 1 @64K, grade 2, est.)</strong></p>
+<p>Experts split evenly over N boxes (hottest box 1.2x the mean), dense weights and attention TP=N across boxes. Per layer: EP dispatch + combine + 2 TP all-reduces = 4 rounds over the K_N mesh (4 x 106G per link, 50 GB/s/dir, ~0.25 us per hop) driven by the a2a engine (~0.7-1.5 us fixed): est. 1.0-1.8 us per round, bytes negligible at batch 1.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Boxes</th>
+<th>HBF per box</th>
+<th>Decode tok/s, round 1.0 / 1.8 us</th>
+<th>Of which mesh rounds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3.8 (M4, 1.36 TB)</td>
+<td>2</td>
+<td>0.68 TB</td>
+<td>140 / 137</td>
+<td>5%–9%</td>
+</tr>
+<tr>
+<td>Qwen3.8 (M4, 1.36 TB)</td>
+<td>3</td>
+<td>0.45 TB</td>
+<td>202 / 196</td>
+<td>7%–13%</td>
+</tr>
+<tr>
+<td>Qwen3.8 (M4, 1.36 TB)</td>
+<td>4</td>
+<td>0.34 TB</td>
+<td>260 / 249</td>
+<td>10%–17%</td>
+</tr>
+<tr>
+<td>Kimi-K3.1 (M5, 1.56 TB)</td>
+<td>2</td>
+<td>0.78 TB</td>
+<td>133 / 130</td>
+<td>5%–9%</td>
+</tr>
+<tr>
+<td>Kimi-K3.1 (M5, 1.56 TB)</td>
+<td>3</td>
+<td>0.52 TB</td>
+<td>191 / 185</td>
+<td>7%–12%</td>
+</tr>
+<tr>
+<td>Kimi-K3.1 (M5, 1.56 TB)</td>
+<td>4</td>
+<td>0.39 TB</td>
+<td>245 / 236</td>
+<td>9%–16%</td>
+</tr>
+</tbody>
+</table>
+<p>Prefetch: each box predicts its own experts (the router output is broadcast in the dispatch round).</p>
+<p><strong>Power states (package: architecture §9.3; box AC: System, <code>system/results/sysbom_v1.md</code>)</strong></p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Package (est.)</th>
+<th>Box AC (System)</th>
+<th>Wake</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prefill/video at the 600 W AIO cap</td>
+<td>600 W</td>
+<td>~742 W</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Prefill/video at the 400 W air cap</td>
+<td>400 W</td>
+<td>~508 W</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Decode, HL4 batch 1</td>
+<td>246 W</td>
+<td>~305 W</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Active idle (awake, no work)</td>
+<td>25–35 W</td>
+<td>~50 W</td>
+<td>~0.1 ms</td>
+</tr>
+<tr>
+<td><strong>Idle, model loaded</strong> (KV kept)</td>
+<td>≤10 W</td>
+<td><strong>~24 W</strong> (the x86 host's idle included)</td>
+<td>1–5 ms</td>
+</tr>
+<tr>
+<td>Standby (KV parked in host DRAM)</td>
+<td>2–4 W</td>
+<td>~12 W</td>
+<td>20–50 ms + KV restore on demand (Gen5 x8, ~28 GB/s)</td>
+</tr>
+<tr>
+<td>Suspend</td>
+<td>off</td>
+<td>~3–5 W</td>
+<td>~1–2 s</td>
+</tr>
+</tbody>
+</table>
+<p>Yearly energy by use profile: System's figures are canonical, in 7.4 The H1 box.</p>
+</details>
+<h2 id="what-it-taught-us">What it taught us<a class="headerlink" href="#what-it-taught-us" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Decode is set by the HBF grade.</strong> At grade 1, H1 is no better than a $10K Mac.</li>
+<li><strong>Prefill is the biggest gain you'd notice.</strong> A cold 64K prompt takes 0.3–1.5 s on air, against minutes on a Mac; a
+   DGX Station is about as fast (<a href="compare.html">vs today's boxes</a>). That makes local coding agents practical.</li>
+<li><strong>Short prompts wait on weight loading, not compute.</strong> Even 1K tokens touch nearly every expert: a 0.11–0.32 s floor.</li>
+<li><strong>MoE punishes batching from flash.</strong> Four agents touch ~4× the expert bytes, so total throughput rises only 6–15%.</li>
+<li><strong>Long context hits two models.</strong> Ergo's dense global layers read all their KV: 132 → 98 tok/s from 8K to 1M.
+   GLM-5.3 needs 55 GB of KV at 1M, which doesn't fit.</li>
+<li><strong>Prefetch misses cost 1–5% of decode time,</strong> more than the &lt;1% first assumed.</li>
+<li><strong>GGUF files are slow to prefill,</strong> because K-quants expand to BF16. Converting them at install keeps the FP4 rate.</li>
+<li><strong>Untested upside:</strong> expert reuse between consecutive tokens, and an expert cache in HBM.</li>
+</ol>
+<h2 id="flash-latency-and-the-die-features">Flash latency and the die features<a class="headerlink" href="#flash-latency-and-the-die-features" title="Permanent link">&para;</a></h2>
+<p>Flash reads take µs, and an MoE learns which experts it needs only layer by layer. Next-layer prediction is 93–95%
+accurate <span class="tag-pub">pub</span>, so the die got an <strong>expert prefetch engine</strong> by the flash port. zero asked
+whether low-bit weights could "dequantize to the internal FP4 pipeline": they can, so a <strong>decompress engine</strong> in each
+tile's load path expands 2–3-bit weights on the way in. Details: <a href="../chip/memory.html">6.3 Memory sites and the flash path</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Concept (H1)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Concept (H1)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="diffusion.html" class="md-footer__link md-footer__link--next" aria-label="Next: Image &amp; video">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Image & video
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

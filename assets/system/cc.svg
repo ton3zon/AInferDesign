@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><style>
+text { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
+.t { fill:#191919; font-size:13px } .th { fill:#191919; font-size:15px; font-weight:600 }
+.ts { fill:#666666; font-size:11.5px } .tsA { fill:#257de0; font-size:11.5px; font-weight:600 }
+.tw { fill:#fff; font-size:11.5px; font-weight:600 }
+.step { fill:#257de0; font-size:12px; font-weight:700 }
+.bx, .note { fill:#ffffff; stroke:#666666; stroke-width:1.2 }
+.bxA { fill:#ffffff; stroke:#257de0; stroke-width:2 }
+.plane { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.row { stroke:#666666; stroke-width:1; opacity:.45 } .rowA { stroke:#257de0; stroke-width:2.5 }
+.dot { fill:#666666; opacity:.7 } .dotA { fill:#257de0 }
+.die { fill:#666666; opacity:.55 } .dieA { fill:#257de0 }
+.hop { stroke:#f47230; stroke-width:4; stroke-linecap:round } .hopdot { fill:#f47230 }
+.strip { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.pkg { fill:#f0f0ec; stroke:#666666; stroke-width:1.2 }
+.dieB { fill:#ffffff; stroke:#257de0; stroke-width:1.6 }
+.nic, .net2 { fill:#ffffff; stroke:#f47230; stroke-width:1.6 }
+.cpu, .ctl { fill:#ffffff; stroke:#191919; stroke-width:1.6 }
+.mem { fill:#ffffff; stroke:#666666; stroke-width:1.2; stroke-dasharray:4 2 }
+.ln, .up { stroke:#666666; stroke-width:1.2 } .up { stroke-dasharray:3 2 }
+.pcie { stroke:#f47230; stroke-width:1.5 } .pcieH { stroke:#f47230; stroke-width:2; fill:none }
+.net { stroke:#f47230; stroke-width:2 }
+.flow { stroke:#257de0; stroke-width:2.2 } .flow2 { stroke:#257de0; stroke-width:2.2; stroke-dasharray:6 4 }
+.arrowhead { fill:#666666 } .arrowheadA { fill:#257de0 }
+.podbox { fill:none; stroke:#666666; stroke-width:1.2; stroke-dasharray:6 4 }
+.p1box { fill:none; stroke:#f47230; stroke-width:1.2; stroke-dasharray:6 4 }
+.pkgS { fill:#f0f0ec; stroke:#257de0; stroke-width:1.2 }
+.p1n { fill:#f47230 } .p1n2 { fill:#257de0 }
+.p1ring { fill:none; stroke:#f47230; stroke-width:1; opacity:.6 }
+.chord { stroke:#666666; stroke-width:.7; opacity:.45 } .chordIn { stroke:#666666; stroke-width:.9; opacity:.75 }
+.mesh { stroke:#257de0; stroke-width:3 }
+.rkC { fill:#257de0; stroke:#ffffff; stroke-width:1 } .rkS { fill:#f47230; stroke:#ffffff; stroke-width:1 }
+.rkP { fill:#f0f0ec; stroke:#666666; stroke-width:1 } .rkO { fill:#ffffff; stroke:#666666; stroke-width:1 }
+.rkF { fill:none; stroke:#666666; stroke-width:1; stroke-dasharray:4 3 } .rkU { stroke:#ffffff; stroke-width:.8; opacity:.6 }
+.tcb { fill:none; stroke:#257de0; stroke-width:2; stroke-dasharray:7 4 } .untr { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.lane { stroke:#666666; stroke-width:1.6 } .laneA { stroke:#257de0; stroke-width:2; fill:none } .laneB { stroke:#f47230; stroke-width:2; fill:none }
+.tsB { fill:#f47230; font-size:11.5px; font-weight:600 }
+.chipA { fill:#ffffff; stroke:#257de0; stroke-width:2 } .chipB { fill:#ffffff; stroke:#f47230; stroke-width:2 }
+.t0 { fill:#257de0 } .t1 { fill:#6a4ce2 } .t2 { fill:#f0f0ec; stroke:#666666 }
+.t3 { fill:#ffffff; stroke:#666666; stroke-dasharray:4 3 }</style><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowheadA"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="490" y="22" class="th" text-anchor="middle">One confidential partition: trusted parts inside the blue boundary</text><rect x="150" y="40" width="560" height="250" rx="14" class="tcb"/><text x="164" y="60" class="tsA" text-anchor="start">TCB (per partition)</text><rect x="20" y="70" width="100" height="44" rx="6" class="bx"/><text x="70.0" y="96.0" class="t" text-anchor="middle">tenant</text><rect x="190" y="74" width="250" height="50" rx="6" class="cpu"/><text x="315.0" y="96.0" class="t" text-anchor="middle">CPU TEE</text><text x="315.0" y="111.0" class="ts" text-anchor="middle">TDX Connect / SEV-TIO, Gen6 IDE</text><line x1="120.0" y1="92.0" x2="188.0" y2="96.0" class="flow" marker-end="url(#arrA)"/><text x="126" y="134" class="tsA" text-anchor="start">attest (SPDM)</text><rect x="470" y="74" width="220" height="50" rx="6" class="nic"/><text x="580.0" y="96.0" class="t" text-anchor="middle">NIC VF</text><text x="580.0" y="111.0" class="ts" text-anchor="middle">the NIC is a TDISP / IDE device</text><rect x="300" y="190" width="160" height="60" rx="6" class="dieB"/><text x="380.0" y="217.0" class="t" text-anchor="middle">die (VFs)</text><text x="380.0" y="232.0" class="ts" text-anchor="middle">partition keys</text><line x1="340.0" y1="188.0" x2="315.0" y2="126.0" class="pcieH"/><text x="232" y="162" class="ts" text-anchor="start">PCIe IDE</text><line x1="420.0" y1="188.0" x2="560.0" y2="126.0" class="pcieH"/><text x="462" y="150" class="ts" text-anchor="end">PCIe IDE</text><text x="600" y="160" class="ts" text-anchor="middle">TDISP admits die VFs + NIC VF</text><rect x="760" y="74" width="200" height="50" rx="6" class="bx"/><text x="860.0" y="96.0" class="t" text-anchor="middle">back end → P1 / trays</text><text x="860.0" y="111.0" class="ts" text-anchor="middle">PSP / IPsec on the wire</text><line x1="690.0" y1="99.0" x2="758.0" y2="99.0" class="pcie" marker-end="url(#arr)"/><rect x="760" y="196" width="200" height="50" rx="6" class="untr"/><text x="860.0" y="218.0" class="t" text-anchor="middle">switch planes</text><text x="860.0" y="233.0" class="ts" text-anchor="middle">untrusted: UALinkSec keys</text><line x1="460.0" y1="220.0" x2="758.0" y2="220.0" class="flow"/><text x="600" y="212" class="tsA" text-anchor="middle">UALinkSec</text><rect x="160" y="262" width="300" height="22" rx="4" class="mem"/><text x="310.0" y="277.0" class="ts" text-anchor="middle">KV pages to T1/T2: encrypted by the die's DMA</text><rect x="20" y="312" width="940" height="70" rx="8" class="untr"/><text x="490" y="336" class="t" text-anchor="middle">outside the TCB: BMC · switches · power shelves · rack manager · tray host OS</text><text x="490" y="358" class="ts" text-anchor="middle">cost when on: ~10–20 W per die, +20–50 ns per hop, ~2–3% of link bandwidth · teardown scrubs HBM/SRAM and rotates keys</text></svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 380" width="980" height="380" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><style>
+text { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
+.t { fill:#191919; font-size:13px } .th { fill:#191919; font-size:15px; font-weight:600 }
+.ts { fill:#666666; font-size:11.5px } .tsA { fill:#257de0; font-size:11.5px; font-weight:600 }
+.tw { fill:#fff; font-size:11.5px; font-weight:600 }
+.step { fill:#257de0; font-size:12px; font-weight:700 }
+.bx, .note { fill:#ffffff; stroke:#666666; stroke-width:1.2 }
+.bxA { fill:#ffffff; stroke:#257de0; stroke-width:2 }
+.plane { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.row { stroke:#666666; stroke-width:1; opacity:.45 } .rowA { stroke:#257de0; stroke-width:2.5 }
+.dot { fill:#666666; opacity:.7 } .dotA { fill:#257de0 }
+.die { fill:#666666; opacity:.55 } .dieA { fill:#257de0 }
+.hop { stroke:#f47230; stroke-width:4; stroke-linecap:round } .hopdot { fill:#f47230 }
+.strip { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.pkg { fill:#f0f0ec; stroke:#666666; stroke-width:1.2 }
+.dieB { fill:#ffffff; stroke:#257de0; stroke-width:1.6 }
+.nic, .net2 { fill:#ffffff; stroke:#f47230; stroke-width:1.6 }
+.cpu, .ctl { fill:#ffffff; stroke:#191919; stroke-width:1.6 }
+.mem { fill:#ffffff; stroke:#666666; stroke-width:1.2; stroke-dasharray:4 2 }
+.ln, .up { stroke:#666666; stroke-width:1.2 } .up { stroke-dasharray:3 2 }
+.pcie { stroke:#f47230; stroke-width:1.5 } .pcieH { stroke:#f47230; stroke-width:2; fill:none }
+.net { stroke:#f47230; stroke-width:2 }
+.flow { stroke:#257de0; stroke-width:2.2 } .flow2 { stroke:#257de0; stroke-width:2.2; stroke-dasharray:6 4 }
+.arrowhead { fill:#666666 } .arrowheadA { fill:#257de0 }
+.podbox { fill:none; stroke:#666666; stroke-width:1.2; stroke-dasharray:6 4 }
+.p1box { fill:none; stroke:#f47230; stroke-width:1.2; stroke-dasharray:6 4 }
+.pkgS { fill:#f0f0ec; stroke:#257de0; stroke-width:1.2 }
+.p1n { fill:#f47230 } .p1n2 { fill:#257de0 }
+.p1ring { fill:none; stroke:#f47230; stroke-width:1; opacity:.6 }
+.chord { stroke:#666666; stroke-width:.7; opacity:.45 } .chordIn { stroke:#666666; stroke-width:.9; opacity:.75 }
+.mesh { stroke:#257de0; stroke-width:3 }
+.rkC { fill:#257de0; stroke:#ffffff; stroke-width:1 } .rkS { fill:#f47230; stroke:#ffffff; stroke-width:1 }
+.rkP { fill:#f0f0ec; stroke:#666666; stroke-width:1 } .rkO { fill:#ffffff; stroke:#666666; stroke-width:1 }
+.rkF { fill:none; stroke:#666666; stroke-width:1; stroke-dasharray:4 3 } .rkU { stroke:#ffffff; stroke-width:.8; opacity:.6 }
+.tcb { fill:none; stroke:#257de0; stroke-width:2; stroke-dasharray:7 4 } .untr { fill:#f0f0ec; stroke:#666666; stroke-width:1 }
+.lane { stroke:#666666; stroke-width:1.6 } .laneA { stroke:#257de0; stroke-width:2; fill:none } .laneB { stroke:#f47230; stroke-width:2; fill:none }
+.tsB { fill:#f47230; font-size:11.5px; font-weight:600 }
+.chipA { fill:#ffffff; stroke:#257de0; stroke-width:2 } .chipB { fill:#ffffff; stroke:#f47230; stroke-width:2 }
+.t0 { fill:#257de0 } .t1 { fill:#6a4ce2 } .t2 { fill:#f0f0ec; stroke:#666666 }
+.t3 { fill:#ffffff; stroke:#666666; stroke-dasharray:4 3 }</style><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowheadA"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="290" y="16" width="400" height="44" rx="8" class="ctl"/><text x="490.0" y="35.0" class="t" text-anchor="middle">fleet / control plane</text><text x="490.0" y="50.0" class="ts" text-anchor="middle">Redfish, telemetry, firmware campaigns, partition requests</text><line x1="490.0" y1="60.0" x2="490.0" y2="90.0" class="ln" marker-end="url(#arr)"/><rect x="370" y="92" width="240" height="40" rx="8" class="cpu"/><text x="490.0" y="116.0" class="t" text-anchor="middle">rack manager</text><path d="M490,132 L490,150 L130,150 L130,164" class="ln" fill="none" marker-end="url(#arr)"/><rect x="20" y="166" width="220" height="46" rx="6" class="bx"/><text x="130.0" y="186.0" class="t" text-anchor="middle">fabric manager</text><text x="130.0" y="201.0" class="ts" text-anchor="middle">planes, routes, partitions, keys</text><path d="M490,132 L490,150 L370,150 L370,164" class="ln" fill="none" marker-end="url(#arr)"/><rect x="260" y="166" width="220" height="46" rx="6" class="bx"/><text x="370.0" y="186.0" class="t" text-anchor="middle">power manager</text><text x="370.0" y="201.0" class="ts" text-anchor="middle">budget, caps, ramp limits</text><path d="M490,132 L490,150 L610,150 L610,164" class="ln" fill="none" marker-end="url(#arr)"/><rect x="500" y="166" width="220" height="46" rx="6" class="bx"/><text x="610.0" y="186.0" class="t" text-anchor="middle">cooling / leak agent</text><text x="610.0" y="201.0" class="ts" text-anchor="middle">CDU, valves, sensors</text><path d="M490,132 L490,150 L850,150 L850,164" class="ln" fill="none" marker-end="url(#arr)"/><rect x="740" y="166" width="220" height="46" rx="6" class="bx"/><text x="850.0" y="186.0" class="t" text-anchor="middle">PTP grandmaster</text><text x="850.0" y="201.0" class="ts" text-anchor="middle">→ NICs, BMCs → 1PPS to packages</text><line x1="490.0" y1="212.0" x2="490.0" y2="244.0" class="ln" marker-end="url(#arr)"/><text x="500" y="232" class="ts" text-anchor="start">one per tray</text><rect x="370" y="246" width="240" height="40" rx="8" class="cpu"/><text x="490.0" y="270.0" class="t" text-anchor="middle">tray BMC (DC-SCM)</text><path d="M490,286 L490,302 L170,302 L170,314" class="ln" fill="none" marker-end="url(#arr)"/><rect x="20" y="316" width="300" height="46" rx="6" class="dieB"/><text x="170.0" y="336.0" class="t" text-anchor="middle">I3C hub → 8 dies</text><text x="170.0" y="351.0" class="ts" text-anchor="middle">MCTP · PLDM types 2 and 5 · SPDM</text><path d="M490,286 L490,302 L490,302 L490,314" class="ln" fill="none" marker-end="url(#arr)"/><rect x="340" y="316" width="300" height="46" rx="6" class="dieB"/><text x="490.0" y="336.0" class="t" text-anchor="middle">fast path via the host</text><text x="490.0" y="351.0" class="ts" text-anchor="middle">MCTP over PCIe VDM</text><path d="M490,286 L490,302 L810,302 L810,314" class="ln" fill="none" marker-end="url(#arr)"/><rect x="660" y="316" width="300" height="46" rx="6" class="dieB"/><text x="810.0" y="336.0" class="t" text-anchor="middle">platform devices</text><text x="810.0" y="351.0" class="ts" text-anchor="middle">shelves, VRs, fans, leak sensors, E1.S, NIC, DPU</text></svg>

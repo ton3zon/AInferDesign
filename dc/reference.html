@@ -1,0 +1,2888 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/dc/reference.html">
+      
+      
+        <link rel="prev" href="packages.html">
+      
+      
+        <link rel="next" href="fabric.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>4.2 Reference systems & first die - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#42-reference-systems-and-the-first-die" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              4.2 Reference systems & first die
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="reference.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-first-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fairness-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fairness rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="kv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/llm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/compare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/die.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chip/software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/bom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-first-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fairness-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The fairness rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="42-reference-systems-and-the-first-die">4.2 Reference systems and the first die<a class="headerlink" href="#42-reference-systems-and-the-first-die" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p>Our first comparison came out 1.3–1.5× worse than VR NVL72. The gap was the node and the year, not the
+architecture: Rubin packs ~2× our assumed MAC density on N3P. So every system gets the same node and the same
+rules, our die doubled to 16 PF FP4 <span class="tag-dec">D14</span>, and the comparison carries no vendor margin.</p>
+</div>
+<h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
+<p>What do we compare against, and how do we keep the comparison fair when market prices include a vendor's margin
+and our design has none?</p>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Per GPU</th>
+<th>Rack</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GB300 NVL72</strong></td>
+<td>B300: 15 PF FP4 dense, 288 GB HBM3e, 8 TB/s</td>
+<td>72 GPUs, NVLink 5 at 0.9 TB/s/dir</td>
+<td><span class="tag-pub">pub</span></td>
+</tr>
+<tr>
+<td><strong>VR NVL72 (35 PF)</strong></td>
+<td>Rubin: 2 dies, 35 PF FP4 dense, 288 GB HBM4, ~20 TB/s</td>
+<td>72 GPUs, NVLink 6 at 1.8 TB/s/dir</td>
+<td><span class="tag-pub">pub</span>, dense estimate</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF)</td>
+<td>the same, at the claimed 50 PF ("inference" figure)</td>
+<td></td>
+<td><span class="tag-pub">pub</span>, upper bound</td>
+</tr>
+</tbody>
+</table>
+<p>VR at 35 PF dense is the main reference. The 50 PF figure assumes sparsity or other gains, so it is an upper bound.</p>
+<h2 id="the-first-comparison">The first comparison<a class="headerlink" href="#the-first-comparison" title="Permanent link">&para;</a></h2>
+<p>The first die was sized to what we thought one reticle die on an N3-class node could do: 8 PF FP4, ~700 W, about a
+B300 per die. <code>model/baseline_v1.py</code> ran it with the packages of <a href="packages.html">4.1</a> and a 4×4×4 fabric.</p>
+<p>Cheap, blend, 4×4×4 fabric <span class="tag-est">est.</span></p>
+<table>
+<thead>
+<tr>
+<th>ours ÷ …</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GB300 NVL72, first die</td>
+<td>0.72</td>
+<td>0.69</td>
+<td>0.74</td>
+<td>0.70</td>
+<td>0.76</td>
+</tr>
+<tr>
+<td><strong>VR NVL72 (35 PF), first die</strong></td>
+<td><strong>1.42</strong></td>
+<td><strong>1.30</strong></td>
+<td><strong>1.37</strong></td>
+<td><strong>1.36</strong></td>
+<td><strong>1.46</strong></td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF), first die</td>
+<td>1.78</td>
+<td>1.48</td>
+<td>1.59</td>
+<td>1.47</td>
+<td>1.76</td>
+</tr>
+<tr>
+<td><strong>VR NVL72 (35 PF), second die (16 PF, N3P)</strong></td>
+<td>1.53</td>
+<td><strong>1.02</strong></td>
+<td><strong>0.97</strong></td>
+<td>1.14</td>
+<td>1.23</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The first die was ~25–30% cheaper than the year-old GPU and 30–46% dearer than the current one.</li>
+<li>VR's lead came from compute density and its 1-hop switched domain. Its per-GPU link bandwidth (1.8 TB/s/dir) and
+  its HBM are the same as ours.</li>
+<li>zero asked why VR can hold so many MACs. The answer: Rubin is on N3P with ~2× the FP4 MAC density of our
+  assumption, not a different architecture. Since this is a thought experiment, zero set the rule that everyone
+  gets the same node <span class="tag-dec">D14</span>.</li>
+<li>The second die closes most of the gap on M2–M4. M1 and M5 got <em>relatively</em> worse: the 4×4×4 fabric was now the
+  bottleneck, which led to the fabric study (<a href="fabric.html">4.3</a>).</li>
+</ul>
+<p>Chip's floorplan confirms that 16 PF FP4 fits on one ≤800 mm² die (<a href="../chip/die.html">6.2</a>).</p>
+<details class="note">
+<summary>Full table: results/baseline_v1.md</summary>
+<p>Same models, scenarios, efficiencies, operating points and KV tiers; BOM-equivalent costs with the same
+component prices (no vendor margin). $/M all tokens x1000 = $ per billion tokens.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>$/h (BOM-eq.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours P1 / D2</td>
+<td>0.223 / 0.722</td>
+</tr>
+<tr>
+<td>B300</td>
+<td>0.698</td>
+</tr>
+<tr>
+<td>Rubin</td>
+<td>0.822</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: Blended $/M all</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>0.129</td>
+<td>1.248</td>
+<td>0.970</td>
+<td>2.156</td>
+<td>1.732</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>0.180</td>
+<td>1.797</td>
+<td>1.319</td>
+<td>3.081</td>
+<td>2.270</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>0.091</td>
+<td>0.957</td>
+<td>0.709</td>
+<td>1.584</td>
+<td>1.190</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>0.072</td>
+<td>0.842</td>
+<td>0.611</td>
+<td>1.469</td>
+<td>0.982</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>0.139</td>
+<td>0.973</td>
+<td>0.690</td>
+<td>1.806</td>
+<td>1.459</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ GB300 NVL72</em></td>
+<td>0.72×</td>
+<td>0.69×</td>
+<td>0.74×</td>
+<td>0.70×</td>
+<td>0.76×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (35 PF dense)</em></td>
+<td>1.42×</td>
+<td>1.30×</td>
+<td>1.37×</td>
+<td>1.36×</td>
+<td>1.46×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (50 PF claimed)</em></td>
+<td>1.78×</td>
+<td>1.48×</td>
+<td>1.59×</td>
+<td>1.47×</td>
+<td>1.76×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ Ours, second die (16 PF/die, 950 W, N3P)</em></td>
+<td>0.93×</td>
+<td>1.28×</td>
+<td>1.41×</td>
+<td>1.19×</td>
+<td>1.19×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: Blended per-user tok/s</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>214</td>
+<td>266</td>
+<td>360</td>
+<td>133</td>
+<td>70</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>53</td>
+<td>223</td>
+<td>131</td>
+<td>125</td>
+<td>57</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>83</td>
+<td>701</td>
+<td>274</td>
+<td>233</td>
+<td>137</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>494</td>
+<td>781</td>
+<td>416</td>
+<td>252</td>
+<td>230</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>190</td>
+<td>473</td>
+<td>329</td>
+<td>170</td>
+<td>133</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: S3 $/M all</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>0.0265</td>
+<td>0.4982</td>
+<td>0.4261</td>
+<td>0.9577</td>
+<td>0.4333</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>0.0323</td>
+<td>0.5471</td>
+<td>0.5133</td>
+<td>1.1750</td>
+<td>0.4664</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>0.0208</td>
+<td>0.3996</td>
+<td>0.3038</td>
+<td>0.6233</td>
+<td>0.2752</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>0.0192</td>
+<td>0.3804</td>
+<td>0.2900</td>
+<td>0.5897</td>
+<td>0.2450</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>0.0278</td>
+<td>0.4466</td>
+<td>0.3136</td>
+<td>0.6534</td>
+<td>0.3126</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ GB300 NVL72</em></td>
+<td>0.82×</td>
+<td>0.91×</td>
+<td>0.83×</td>
+<td>0.82×</td>
+<td>0.93×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (35 PF dense)</em></td>
+<td>1.27×</td>
+<td>1.25×</td>
+<td>1.40×</td>
+<td>1.54×</td>
+<td>1.57×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (50 PF claimed)</em></td>
+<td>1.38×</td>
+<td>1.31×</td>
+<td>1.47×</td>
+<td>1.62×</td>
+<td>1.77×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ Ours, second die (16 PF/die, 950 W, N3P)</em></td>
+<td>0.95×</td>
+<td>1.12×</td>
+<td>1.36×</td>
+<td>1.47×</td>
+<td>1.39×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: S3 per-user tok/s</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>272</td>
+<td>284</td>
+<td>422</td>
+<td>132</td>
+<td>59</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>64</td>
+<td>286</td>
+<td>155</td>
+<td>133</td>
+<td>71</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>90</td>
+<td>911</td>
+<td>323</td>
+<td>275</td>
+<td>170</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>629</td>
+<td>1016</td>
+<td>498</td>
+<td>298</td>
+<td>284</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>240</td>
+<td>550</td>
+<td>330</td>
+<td>181</td>
+<td>159</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cheap: S7 (1M) $/M all</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>0.0060</td>
+<td>0.1151</td>
+<td>0.2315</td>
+<td>0.6318</td>
+<td>0.1146</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>0.0082</td>
+<td>0.1589</td>
+<td>0.3489</td>
+<td>0.9439</td>
+<td>0.1918</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>0.0040</td>
+<td>0.0743</td>
+<td>0.1489</td>
+<td>0.3876</td>
+<td>0.0801</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>0.0032</td>
+<td>0.0710</td>
+<td>0.1489</td>
+<td>0.3876</td>
+<td>0.0732</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>0.0043</td>
+<td>0.0952</td>
+<td>0.1468</td>
+<td>0.3906</td>
+<td>0.0916</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ GB300 NVL72</em></td>
+<td>0.72×</td>
+<td>0.72×</td>
+<td>0.66×</td>
+<td>0.67×</td>
+<td>0.60×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (35 PF dense)</em></td>
+<td>1.48×</td>
+<td>1.55×</td>
+<td>1.55×</td>
+<td>1.63×</td>
+<td>1.43×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (50 PF claimed)</em></td>
+<td>1.85×</td>
+<td>1.62×</td>
+<td>1.55×</td>
+<td>1.63×</td>
+<td>1.57×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ Ours, second die (16 PF/die, 950 W, N3P)</em></td>
+<td>1.40×</td>
+<td>1.21×</td>
+<td>1.58×</td>
+<td>1.62×</td>
+<td>1.25×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: Blended $/M all</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>0.227</td>
+<td>1.797</td>
+<td>1.413</td>
+<td>3.080</td>
+<td>2.138</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>0.237</td>
+<td>2.410</td>
+<td>1.676</td>
+<td>3.972</td>
+<td>2.981</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>0.136</td>
+<td>1.306</td>
+<td>0.966</td>
+<td>2.132</td>
+<td>1.703</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>0.107</td>
+<td>1.176</td>
+<td>0.821</td>
+<td>2.026</td>
+<td>1.431</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>0.220</td>
+<td>1.416</td>
+<td>0.994</td>
+<td>2.461</td>
+<td>2.004</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ GB300 NVL72</em></td>
+<td>0.96×</td>
+<td>0.75×</td>
+<td>0.84×</td>
+<td>0.78×</td>
+<td>0.72×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (35 PF dense)</em></td>
+<td>1.67×</td>
+<td>1.38×</td>
+<td>1.46×</td>
+<td>1.44×</td>
+<td>1.26×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (50 PF claimed)</em></td>
+<td>2.12×</td>
+<td>1.53×</td>
+<td>1.72×</td>
+<td>1.52×</td>
+<td>1.49×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ Ours, second die (16 PF/die, 950 W, N3P)</em></td>
+<td>1.03×</td>
+<td>1.27×</td>
+<td>1.42×</td>
+<td>1.25×</td>
+<td>1.07×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: Blended per-user tok/s</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>3109</td>
+<td>1069</td>
+<td>2452</td>
+<td>825</td>
+<td>604</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>2595</td>
+<td>1124</td>
+<td>2155</td>
+<td>491</td>
+<td>452</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>4536</td>
+<td>1684</td>
+<td>3553</td>
+<td>887</td>
+<td>901</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>4209</td>
+<td>1762</td>
+<td>3491</td>
+<td>879</td>
+<td>847</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>2924</td>
+<td>925</td>
+<td>2421</td>
+<td>685</td>
+<td>662</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: S3 $/M all</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>0.0421</td>
+<td>0.7878</td>
+<td>0.6939</td>
+<td>1.5093</td>
+<td>0.5234</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>0.0426</td>
+<td>0.6542</td>
+<td>0.5826</td>
+<td>1.3179</td>
+<td>0.5433</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>0.0272</td>
+<td>0.4720</td>
+<td>0.3785</td>
+<td>0.7237</td>
+<td>0.3552</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>0.0227</td>
+<td>0.4523</td>
+<td>0.3783</td>
+<td>0.7231</td>
+<td>0.2854</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>0.0407</td>
+<td>0.5702</td>
+<td>0.4538</td>
+<td>0.8551</td>
+<td>0.4543</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ GB300 NVL72</em></td>
+<td>0.99×</td>
+<td>1.20×</td>
+<td>1.19×</td>
+<td>1.15×</td>
+<td>0.96×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (35 PF dense)</em></td>
+<td>1.55×</td>
+<td>1.67×</td>
+<td>1.83×</td>
+<td>2.09×</td>
+<td>1.47×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (50 PF claimed)</em></td>
+<td>1.85×</td>
+<td>1.74×</td>
+<td>1.83×</td>
+<td>2.09×</td>
+<td>1.83×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ Ours, second die (16 PF/die, 950 W, N3P)</em></td>
+<td>1.03×</td>
+<td>1.38×</td>
+<td>1.53×</td>
+<td>1.77×</td>
+<td>1.15×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: S3 per-user tok/s</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>3197</td>
+<td>1087</td>
+<td>2377</td>
+<td>851</td>
+<td>610</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>2553</td>
+<td>1145</td>
+<td>1981</td>
+<td>469</td>
+<td>452</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>4480</td>
+<td>1705</td>
+<td>3349</td>
+<td>837</td>
+<td>916</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>4184</td>
+<td>1827</td>
+<td>3349</td>
+<td>837</td>
+<td>853</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>2980</td>
+<td>902</td>
+<td>2377</td>
+<td>675</td>
+<td>682</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sweet: S7 (1M) $/M all</strong></p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>M1</th>
+<th>M2</th>
+<th>M3</th>
+<th>M4</th>
+<th>M5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours, first die (8 PF/die, 700 W)</td>
+<td>0.0091</td>
+<td>0.1151</td>
+<td>0.3555</td>
+<td>0.9782</td>
+<td>0.1404</td>
+</tr>
+<tr>
+<td>GB300 NVL72</td>
+<td>0.0120</td>
+<td>0.2236</td>
+<td>0.5451</td>
+<td>4.9060</td>
+<td>0.2120</td>
+</tr>
+<tr>
+<td>VR NVL72 (35 PF dense)</td>
+<td>0.0066</td>
+<td>0.0958</td>
+<td>0.2747</td>
+<td>0.7054</td>
+<td>0.0968</td>
+</tr>
+<tr>
+<td>VR NVL72 (50 PF claimed)</td>
+<td>0.0062</td>
+<td>0.0925</td>
+<td>0.2747</td>
+<td>0.7054</td>
+<td>0.0811</td>
+</tr>
+<tr>
+<td>Ours, second die (16 PF/die, 950 W, N3P)</td>
+<td>0.0061</td>
+<td>0.1052</td>
+<td>0.2833</td>
+<td>0.6955</td>
+<td>0.1206</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ GB300 NVL72</em></td>
+<td>0.76×</td>
+<td>0.51×</td>
+<td>0.65×</td>
+<td>0.20×</td>
+<td>0.66×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (35 PF dense)</em></td>
+<td>1.39×</td>
+<td>1.20×</td>
+<td>1.29×</td>
+<td>1.39×</td>
+<td>1.45×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ VR NVL72 (50 PF claimed)</em></td>
+<td>1.47×</td>
+<td>1.24×</td>
+<td>1.29×</td>
+<td>1.39×</td>
+<td>1.73×</td>
+</tr>
+<tr>
+<td><em>ours (first die) ÷ Ours, second die (16 PF/die, 950 W, N3P)</em></td>
+<td>1.51×</td>
+<td>1.09×</td>
+<td>1.25×</td>
+<td>1.41×</td>
+<td>1.16×</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="the-fairness-rules">The fairness rules<a class="headerlink" href="#the-fairness-rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Same node</strong> <span class="tag-dec">D14</span>.</li>
+<li><strong>Same component prices</strong> (die $700, HBM4 stack $600, the same packaging rules) and BOM-equivalent TCO, with no
+   margin. Market prices carry a <strong>2.7–4×</strong> vendor margin over BOM, which would swamp any architecture difference.</li>
+<li><strong>Same models, scenarios, efficiencies, operating points and KV tiers.</strong></li>
+<li><strong>Same latency rule</strong> for every fabric (<a href="fabric.html">4.3</a>).</li>
+<li><strong>Same infra BOM method.</strong> System calibrated VR's rack against public BOM breakdowns, ~$9.7–10K of non-GPU
+   infrastructure per GPU, and gave our D2 the same treatment (<a href="../system/bom.html">7.3</a>).</li>
+</ol>
+<h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">&para;</a></h2>
+<ul>
+<li><span class="tag-dec">D14</span> (zero): the 16 PF die (16 PF FP4 / 8 PF FP8 / 2 PF BF16, ~950 W, N3P), with
+  every system compared on the same node and component prices.</li>
+<li>Compare against <strong>VR NVL72 at 35 PF dense</strong> under rules 1–5; GB300 is context, VR at 50 PF an upper bound.</li>
+<li>No vendor-margin comparisons: margin is a business lever, not an architecture one <span class="tag-dec">D15</span>.</li>
+</ul>
+<details class="history">
+<summary>What we got wrong first</summary>
+<ul>
+<li><strong>Under-sized die.</strong> We sized the first die to a 2025 GPU and compared it to a 2026 GPU.</li>
+<li><strong>"+100% system overhead"</strong> on both sides. System's bottom-up BOM replaced it, lifting both systems' $/h by
+  ~20%, ours by a bit more.</li>
+</ul>
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="packages.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: 4.1 Packages (P1 / D2)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                4.1 Packages (P1 / D2)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="fabric.html" class="md-footer__link md-footer__link--next" aria-label="Next: 4.3 Scale-up fabric">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                4.3 Scale-up fabric
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

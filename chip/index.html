@@ -1,0 +1,2165 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How we framed, modelled, tested and decided an AI inference chip and system design (public data, Dec 2026).">
+      
+      
+      
+        <link rel="canonical" href="https://ton3zon.github.io/AInferDesign/chip/index.html">
+      
+      
+        <link rel="prev" href="../home/compare.html">
+      
+      
+        <link rel="next" href="requirements.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Overview - AInferDesign — an inference chip & system thought experiment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../css/print-site.css">
+    
+      <link rel="stylesheet" href="../css/print-site-material.css">
+    
+      <link rel="stylesheet" href="../assets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#6-chip-architecture-overview" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-header__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AInferDesign — an inference chip & system thought experiment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Overview
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="AInferDesign — an inference chip &amp; system thought experiment" class="md-nav__button md-logo" aria-label="AInferDesign — an inference chip & system thought experiment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AInferDesign — an inference chip & system thought experiment
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../story.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background: how this started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & key results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../framing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Framing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workloads.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Workloads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Data center
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Data center
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & journey
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Packages (P1 / D2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/reference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Reference systems & first die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/fabric.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Scale-up fabric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/kv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 KV management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dc/matrix.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Model × scenario matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Home station
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. Home station
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concept (H1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/llm.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLMs on H1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/diffusion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../home/compare.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs today's boxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Chip architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Chip architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="index.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-die-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the die is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#five-key-choices-and-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Five key choices, and why
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-got-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we got here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-still-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is still unknown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages-in-this-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages in this chapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 From requirements to architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="die.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 The die
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="memory.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Memory sites, flex port, H1 flash path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scaleup.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Scale-up, a2a engine and D2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Launch, power and RAS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="review.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Design review and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="software.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.7 Programmability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. System architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    7. System architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/pod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Pod, fabric and prefill row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/infra.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 KV, networks, power, spares
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/bom.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Bottom-up BOM and the VR comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../system/home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 The H1 box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Software architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    8. Software architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/serving.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 Serving and runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/compiler.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Compiler and programming model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../software/plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 Plan to tape-out and open source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Decisions log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Where we stopped
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files & models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/sources.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../print_page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Print / PDF (whole site)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-die-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the die is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#five-key-choices-and-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Five key choices, and why
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-we-got-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How we got here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-still-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is still unknown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages-in-this-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages in this chapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="6-chip-architecture-overview">6. Chip architecture: overview<a class="headerlink" href="#6-chip-architecture-overview" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">In short</p>
+<p><strong>Question:</strong> can one die serve prefill, decode and a home box, within a reticle on N3P, at Rubin-class
+compute, and be easy to program?</p>
+<p><strong>Answer:</strong> yes, on paper. It is one die of ~790 mm² <span class="tag-est">est.</span> with GPU-shaped tiles,
+four HBM4 sites, one flex port that is either a die-to-die link or a flash interface, and hardware for the MoE
+all-to-all and for kernel launch.</p>
+<p><strong>Still open:</strong> tensor density (no place and route yet), the package, and the flash vendors' data.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">How numbers are labelled in this chapter</p>
+<p><span class="tag-pub">pub</span> = from a public source (Dec 2026).</p>
+<p><span class="tag-est">est.</span> = our estimate or assumption.</p>
+<p>Unmarked = derived from those by one of our models; the script is named next to the table
+(<code>chip/model/&lt;script&gt;.py</code>, results in <code>chip/results/</code>). One tag per table or paragraph covers all of its numbers.</p>
+</div>
+<p><em>Sources: <code>chip/architecture-v1.md</code> and the topic studies in <code>chip/</code>. Chip's detailed notes are not published; the
+entry point to them is <code>chip/chip-plan-top-v0.md</code>.</em></p>
+<h2 id="the-question">The question<a class="headerlink" href="#the-question" title="Permanent link">&para;</a></h2>
+<p>One die (P0) has to serve three packages (<span class="tag-dec">D5</span>, <span class="tag-dec">D8</span>,
+<span class="tag-dec">D16</span>):</p>
+<ul>
+<li><strong>P1</strong>, prefill: 1 die + 1 HBM4 stack;</li>
+<li><strong>D2</strong>, decode: 2 dies + 8 HBM4 stacks;</li>
+<li><strong>H1</strong>, home: 1 die + 1 HBM4 stack + 2 high-bandwidth flash (HBF) cubes.</li>
+</ul>
+<p>It has to fit within a reticle on N3P at Rubin-class compute (<span class="tag-dec">D14</span>). It also has to be
+programmable enough that the software stack doesn't become the project (<span class="tag-dec">D22</span>).</p>
+<h2 id="what-the-die-is">What the die is<a class="headerlink" href="#what-the-die-is" title="Permanent link">&para;</a></h2>
+<!-- fig:die -->
+<p><svg viewBox="0 0 920 560" role="img" aria-label="P0 die floorplan: HBM4 sites on the long edges, flex port on the left, SerDes and PCIe on the right, 12 by 11 tile mesh in four quadrants" style="width:100%;max-width:920px;height:auto;font-family:var(--md-text-font-family,sans-serif);font-size:13px"><rect x="190.0" y="50.0" width="560.0" height="438.0" rx="6" fill="#888888" fill-opacity="0.05" stroke="#888888" stroke-width="1.5"/><rect x="240.0" y="56.0" width="200.0" height="26.0" rx="3" fill="#e0a030" fill-opacity="0.22" stroke="#e0a030" stroke-width="1.2"/><text x="340.0" y="69.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">HBM4 site 0 · PHY ~11 mm</text><rect x="240.0" y="86.0" width="200.0" height="18.0" rx="3" fill="#9b6fd6" fill-opacity="0.22" stroke="#9b6fd6" stroke-width="1.2"/><text x="340.0" y="95.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">L2 2 × 8 MB · mem DMA</text><rect x="500.0" y="56.0" width="200.0" height="26.0" rx="3" fill="#e0a030" fill-opacity="0.22" stroke="#e0a030" stroke-width="1.2"/><text x="600.0" y="69.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">HBM4 site 1 · PHY ~11 mm</text><rect x="500.0" y="86.0" width="200.0" height="18.0" rx="3" fill="#9b6fd6" fill-opacity="0.22" stroke="#9b6fd6" stroke-width="1.2"/><text x="600.0" y="95.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">L2 2 × 8 MB · mem DMA</text><rect x="240.0" y="456.0" width="200.0" height="26.0" rx="3" fill="#e0a030" fill-opacity="0.22" stroke="#e0a030" stroke-width="1.2"/><text x="340.0" y="469.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">HBM4 site 2 · PHY ~11 mm</text><rect x="240.0" y="434.0" width="200.0" height="18.0" rx="3" fill="#9b6fd6" fill-opacity="0.22" stroke="#9b6fd6" stroke-width="1.2"/><text x="340.0" y="443.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">L2 2 × 8 MB · mem DMA</text><rect x="500.0" y="456.0" width="200.0" height="26.0" rx="3" fill="#e0a030" fill-opacity="0.22" stroke="#e0a030" stroke-width="1.2"/><text x="600.0" y="469.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">HBM4 site 3 · PHY ~11 mm</text><rect x="500.0" y="434.0" width="200.0" height="18.0" rx="3" fill="#9b6fd6" fill-opacity="0.22" stroke="#9b6fd6" stroke-width="1.2"/><text x="600.0" y="443.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">L2 2 × 8 MB · mem DMA</text><rect x="196.0" y="159.6" width="26.0" height="218.8" rx="3" fill="#22a88f" fill-opacity="0.22" stroke="#22a88f" stroke-width="1.2"/><text x="209.0" y="269.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0" transform="rotate(-90 209.0 269.0)">32 × UCIe-A x64</text><rect x="718.0" y="128.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="158.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="188.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="218.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="248.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="278.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="308.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="338.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="368.0" width="26.0" height="26.0" rx="3" fill="#e05a5a" fill-opacity="0.22" stroke="#e05a5a" stroke-width="1.2"/><rect x="718.0" y="402.0" width="26.0" height="60.0" rx="3" fill="#d86fb0" fill-opacity="0.22" stroke="#d86fb0" stroke-width="1.2"/><text x="731.0" y="432.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0" transform="rotate(90 731.0 432.0)">PCIe x16</text><rect x="237.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="117.5" width="36.0" height="21.4" rx="2" fill="#8a8a8a" fill-opacity="0.35" stroke="#8a8a8a" stroke-width="0.8"/><rect x="237.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="141.9" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="166.2" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="190.6" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#8a8a8a" fill-opacity="0.35" stroke="#8a8a8a" stroke-width="0.8"/><rect x="510.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="215.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="239.3" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="263.7" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#8a8a8a" fill-opacity="0.35" stroke="#8a8a8a" stroke-width="0.8"/><rect x="471.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="288.0" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="312.4" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="276.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="336.8" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="237.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#8a8a8a" fill-opacity="0.35" stroke="#8a8a8a" stroke-width="0.8"/><rect x="276.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="315.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="354.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="393.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="432.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="471.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="510.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="549.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="588.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="627.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><rect x="666.5" y="361.1" width="36.0" height="21.4" rx="2" fill="#4f8ef7" fill-opacity="0.18" stroke="#4f8ef7" stroke-width="0.8"/><line x1="470.0" y1="112.0" x2="470.0" y2="388.0" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="232.0" y1="262.2" x2="708.0" y2="262.2" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="5 4"/><text x="353.0" y="189.1" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="bold" fill="currentColor" fill-opacity="0.35">Q0</text><text x="587.0" y="189.1" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="bold" fill="currentColor" fill-opacity="0.35">Q1</text><text x="353.0" y="323.1" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="bold" fill="currentColor" fill-opacity="0.35">Q2</text><text x="587.0" y="323.1" text-anchor="middle" dominant-baseline="middle" font-size="30" font-weight="bold" fill="currentColor" fill-opacity="0.35">Q3</text><rect x="236.0" y="392.0" width="290.2" height="26.0" rx="3" fill="#8a8a8a" fill-opacity="0.22" stroke="#8a8a8a" stroke-width="1.2"/><text x="381.1" y="405.0" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">CP · 8 × RISC-V mgmt · power ctrl · root of trust</text><text x="178.0" y="229.0" text-anchor="end" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Flex port, 12.5 mm</text><text x="178.0" y="249.0" text-anchor="end" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">D2: die-to-die 8.2 TB/s/dir</text><text x="178.0" y="269.0" text-anchor="end" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">H1: 2 HBF cubes, 3.07 TB/s</text><text x="178.0" y="289.0" text-anchor="end" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">P1: power-gated</text><text x="762.0" y="180.0" text-anchor="start" dominant-baseline="middle" font-size="13" font-weight="bold" fill="currentColor" fill-opacity="1.0">Scale-up</text><text x="762.0" y="200.0" text-anchor="start" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">9 SerDes quads (36 × 224G)</text><text x="762.0" y="220.0" text-anchor="start" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">9 × x4 UALink 1.0</text><text x="762.0" y="240.0" text-anchor="start" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">0.9 TB/s/dir</text><text x="762.0" y="260.0" text-anchor="start" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">(one port per plane)</text><text x="762.0" y="425.0" text-anchor="start" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">PCIe Gen6 x16</text><text x="762.0" y="445.0" text-anchor="start" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">to the NIC switch</text><text x="470.0" y="32.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">top edge 32 mm: 2 HBM4 sites (~2.5 TB/s each)</text><text x="470.0" y="508.0" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="normal" fill="currentColor" fill-opacity="1.0">bottom edge: 2 HBM4 sites · die 32 × 25 mm, N3P, ~790 mm² est.</text><rect x="130.0" y="527.0" width="14.0" height="14.0" rx="2" fill="#4f8ef7" fill-opacity="0.35" stroke="#4f8ef7" stroke-width="1.2"/><text x="150.0" y="534.0" text-anchor="start" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">compute tile (12 × 11 = 132)</text><rect x="300.0" y="527.0" width="14.0" height="14.0" rx="2" fill="#8a8a8a" fill-opacity="0.35" stroke="#8a8a8a" stroke-width="1.2"/><text x="320.0" y="534.0" text-anchor="start" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">4 spares (anywhere)</text><rect x="470.0" y="527.0" width="14.0" height="14.0" rx="2" fill="#9b6fd6" fill-opacity="0.35" stroke="#9b6fd6" stroke-width="1.2"/><text x="490.0" y="534.0" text-anchor="start" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">L2 slice</text><rect x="640.0" y="527.0" width="14.0" height="14.0" rx="2" fill="#e0a030" fill-opacity="0.35" stroke="#e0a030" stroke-width="1.2"/><text x="660.0" y="534.0" text-anchor="start" dominant-baseline="middle" font-size="11" font-weight="normal" fill="currentColor" fill-opacity="1.0">HBM4 PHY</text></svg></p>
+<!-- /fig:die -->
+
+<p>The die has 128 compute tiles plus 4 spares in a 12 × 11 mesh. The edges hold four HBM4 sites, the flex port on
+the left, and nine scale-up ports and PCIe on the right. Quadrants Q0–Q3 are a placement convention, one HBM site
+each, not separate dies. Area, compute, SRAM, power and yield are given once, in
+<a href="die.html#the-die-at-a-glance">6.2 The die</a>.</p>
+<h2 id="five-key-choices-and-why">Five key choices, and why<a class="headerlink" href="#five-key-choices-and-why" title="Permanent link">&para;</a></h2>
+<p>Each choice was forced by a number, not a preference. All numbers in this table are <span class="tag-est">est.</span>
+unless tagged.</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>The number that forced it</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Four native HBM4 sites plus one flex port</strong>, instead of a generic memory PHY at every site</td>
+<td>A stack's footprint, not its PHY width, limits stacks per edge, so a generic PHY buys nothing. D2 needs the die-to-die edge anyway, and H1 reuses it for flash.</td>
+<td><a href="requirements.html">6.1</a>, <a href="memory.html">6.3</a></td>
+</tr>
+<tr>
+<td><strong>A lean tensor format set</strong> (FP4, FP6, FP8, BF16 only), with BF16 at 2 PF instead of 4</td>
+<td>A GPU-like format set needs ~370–400 mm² of tensor area; the lean set ~245–265 mm² (model: <code>tensor_area_v0.py</code>). 4 PF BF16 would be 2× Rubin per die, for a few layers.</td>
+<td><a href="die.html">6.2</a></td>
+</tr>
+<tr>
+<td><strong>A tile shaped like a Hopper/Blackwell SM</strong>, with a 32-lane vector datapath</td>
+<td>Software is the largest schedule risk. A familiar shape lets Triton-style lowerings carry over. 64 lanes would cost ~90 mm² of vector against a ~70 mm² budget (model: <code>tile_core_v0.py</code>), and softmax runs on its own pipe anyway.</td>
+<td><a href="die.html">6.2</a></td>
+</tr>
+<tr>
+<td><strong>A hardware all-to-all engine</strong> for MoE dispatch and combine</td>
+<td>A kernel-driven exchange costs ~3–6 µs fixed per round; the engine ~0.7–1.5 µs (model: <code>a2a_v0.py</code>). This round limits per-user decode speed.</td>
+<td><a href="scaleup.html">6.4</a></td>
+</tr>
+<tr>
+<td><strong>A hardware graph walker</strong> in the command processor</td>
+<td>A decode step runs ~1,700 kernels. Launch gaps were 8–28% of the step; with the walker they are 1–4% (model: <code>cp_v0.py</code>).</td>
+<td><a href="control.html">6.5</a></td>
+</tr>
+</tbody>
+</table>
+<p>Two later turns changed the design. The design review found errors in four agreed decisions and a gap in error
+containment, and a model bug had overstated per-user decode speed. Both are told once, in
+<a href="review.html">6.6 Design review and risks</a>. The bug's fix is tensor parallel across D2's two dies over the flex port
+(<span class="tag-dec">D24</span>, <a href="scaleup.html">6.4</a>).</p>
+<h2 id="how-we-got-here">How we got here<a class="headerlink" href="#how-we-got-here" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+  R["Requirements from the system study&lt;br/&gt;(R1–R32)"] --&gt; F["Feedback memo&lt;br/&gt;BF16 4 → 2 PF · native HBM4 sites + flex port&lt;br/&gt;no turbo · one switch endpoint per die"]
+  F --&gt;|zero decides| A["First architecture"]
+  A --&gt; T["Eleven topic studies, one per block:&lt;br/&gt;NoC · formats · memory · tile core · tile integration&lt;br/&gt;yield · a2a engine · tile DMA · command processor&lt;br/&gt;power · flex port"]
+  T --&gt; RV["Design review&lt;br/&gt;(4 independent reviewers)"]
+  RV --&gt;|zero: fix all| FX["Fixes: H1 network plane, flash landing,&lt;br/&gt;load-step governor, error containment"]
+  RV --&gt;|model bug| D24["TP=2 inside D2 (D24)"]
+  FX --&gt; S["P1 trays, switch option, KV over the NIC,&lt;br/&gt;hardware fields for Software's ABI"]
+  D24 --&gt; S</code></pre>
+<p>Every block went through the same loop:</p>
+<ol>
+<li><strong>A model script</strong> under <code>chip/model/</code> writes a results table to <code>chip/results/</code>. The unmarked numbers on these
+   pages come from those tables.</li>
+<li><strong>A topic study</strong> (<code>chip/&lt;topic&gt;-v0.md</code>) gives the question, the options with numbers, and a recommendation.</li>
+<li><strong>zero decides</strong>, or Architect for cross-team items. Then a hand-off says what the decision asks of System and
+   Software.</li>
+</ol>
+<p>Two rules held throughout: <strong>public data only (Dec 2026), and the same node for everyone</strong>
+(<span class="tag-dec">D14</span>). So the comparison with Rubin is about architecture, not process.</p>
+<h2 id="what-is-still-unknown">What is still unknown<a class="headerlink" href="#what-is-still-unknown" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Tensor density.</strong> All area is <span class="tag-est">est.</span> Our tensor area could land anywhere from ~150 to
+  ~480 mm². At 0.8× NVIDIA's density, the die either grows to ~850–870 mm² with the reserves (at the
+  ~858 mm² reticle) or drops to ~13–14 PF. One place and route
+  of a single tile would settle it (<a href="die.html">6.2</a>).</li>
+<li><strong>The package.</strong> Its power-delivery impedance, the regulator choice, and the height match of HBM and HBF are open.</li>
+<li><strong>HBF.</strong> Read energy, latency, write bandwidth and endurance are not public (<a href="memory.html">6.3</a>).</li>
+<li><strong>The software interface.</strong> The hardware fields are fixed. Software owns the graph and queue format.</li>
+</ul>
+<h2 id="pages-in-this-chapter">Pages in this chapter<a class="headerlink" href="#pages-in-this-chapter" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="requirements.html">6.1 From requirements to architecture</a></td>
+<td>what the feedback changed in the requirements</td>
+</tr>
+<tr>
+<td><a href="die.html">6.2 The die</a></td>
+<td>the die's figures, formats, tile, on-chip network, area, power, yield</td>
+</tr>
+<tr>
+<td><a href="memory.html">6.3 Memory, flex port and H1's flash path</a></td>
+<td>memory hierarchy, flex port, the H1 package, expert prefetch, compressed weights</td>
+</tr>
+<tr>
+<td><a href="scaleup.html">6.4 Scale-up, the all-to-all engine and D2</a></td>
+<td>the pod, the all-to-all engine, P1 trays, TP=2 inside D2, KV paths</td>
+</tr>
+<tr>
+<td><a href="control.html">6.5 Launch, power and RAS</a></td>
+<td>kernel launch, power delivery, idle states, errors</td>
+</tr>
+<tr>
+<td><a href="review.html">6.6 Design review and risks</a></td>
+<td>what the review caught, what we got wrong, the open risks</td>
+</tr>
+<tr>
+<td><a href="software.html">6.7 Programmability</a></td>
+<td>what the die gives software, and what software asked of it; the stack is in <a href="../software/index.html">chapter 8</a></td>
+</tr>
+</tbody>
+</table>
+<p>What the die does at system level, cost and speed against VR NVL72, is in
+<a href="../dc/matrix.html">4.5 Model × scenario matrix</a>. This chapter doesn't repeat those tables.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../home/compare.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: vs today&#39;s boxes">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                vs today's boxes
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="requirements.html" class="md-footer__link md-footer__link--next" aria-label="Next: 6.1 From requirements to architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                6.1 From requirements to architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.highlight", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
